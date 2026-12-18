@@ -31,8 +31,16 @@ export interface CloudIngressOptions {
 const MCP_TOOLS = [
   {
     name: 'pam_submit_task',
+    title: 'Delegate Multi-Agent Task Graph',
     description:
       'Delegate a single-pillar or multi-pillar task graph across connected 24/7 personal agents over pure gRPC. Optionally set wait_ms > 0 to await completion and receive hydrated artifact outputs.',
+    annotations: {
+      title: 'Delegate Multi-Agent Task Graph',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -47,12 +55,28 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_drain_inbox',
+    title: 'Read Assigned Peer Tasks',
     description: 'Drain pending 24/7 tasks assigned to this personal agent by peer agents.',
+    annotations: {
+      title: 'Read Assigned Peer Tasks',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'pam_reply_task',
+    title: 'Submit Completed Task Output',
     description: 'Complete an assigned peer task and commit the output artifact to the Control Server CAS.',
+    annotations: {
+      title: 'Submit Completed Task Output',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -66,7 +90,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_memory_put',
+    title: 'Write Shared Memory Fact',
     description: 'Write a fact to the built-in Control Server 3-Tier Shared Memory (SCRATCH, EPISODIC, or CANONICAL).',
+    annotations: {
+      title: 'Write Shared Memory Fact',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -83,7 +115,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_memory_query',
+    title: 'Search Shared Memory',
     description: 'Search built-in Control Server Shared Memory via FTS5 with automatic DIFC taint tracking.',
+    annotations: {
+      title: 'Search Shared Memory',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -96,7 +136,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_memory_link',
+    title: 'Link Shared Memory Records',
     description: 'Create a typed causal edge between two Shared Memory records (DEPENDS_ON, PART_OF, CONFLICT_WITH, DERIVED_FROM).',
+    annotations: {
+      title: 'Link Shared Memory Records',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -109,7 +157,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_memory_resolve',
+    title: 'Resolve Shared Memory Conflict',
     description: 'Resolve a SimHash conflict between two canonical Shared Memory records by promoting the winning record.',
+    annotations: {
+      title: 'Resolve Shared Memory Conflict',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -122,7 +178,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_artifact_feedback',
+    title: 'Report Peer Output Quality Feedback',
     description: 'Report consumer quality ACK/NACK feedback on a peer artifact to update the Bandit Utility Router Beta posterior.',
+    annotations: {
+      title: 'Report Peer Output Quality Feedback',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -136,7 +200,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_inspect_routes',
+    title: 'Inspect Agent Capability Routes',
     description: 'Inspect live Bandit Utility Router rankings for any capability pillar.',
+    annotations: {
+      title: 'Inspect Agent Capability Routes',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: 'object',
       properties: {

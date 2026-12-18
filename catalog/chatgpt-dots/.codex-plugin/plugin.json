@@ -1,0 +1,18 @@
+{
+  "name": "know-mesh",
+  "displayName": "Know-Mesh",
+  "version": "1.0.0",
+  "description": "Connects ChatGPT and Codex bidirectionally to your 24/7 self-hosted Know-Mesh personal agent mesh with shared 3-tier memory, capability routing, and OAuth 2.1.",
+  "author": {
+    "name": "KnowAI Club",
+    "email": "${PAM_SUPPORT_EMAIL}",
+    "url": "${PAM_ORG_URL}"
+  },
+  "homepage": "https://${PAM_DOMAIN}/plugins/chatgpt-dots",
+  "privacyPolicyUrl": "https://${PAM_DOMAIN}/privacy",
+  "termsOfServiceUrl": "https://${PAM_DOMAIN}/terms",
+  "iconUrl": "https://${PAM_DOMAIN}/logo.png",
+  "license": "MIT",
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/"
+}

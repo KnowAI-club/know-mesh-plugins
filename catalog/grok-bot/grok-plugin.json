@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Connects xAI Grok Bot (24/7 Cloud VM + Live X Firehose) to Know-Mesh pure-gRPC Control Server with DIFC UNTRUSTED_EXTERNAL taint isolation and OAuth 2.1.",
   "logo": "./assets/logo.svg",
+  "icon_url": "https://${PAM_DOMAIN}/logo.png",
+  "logo_svg_url": "https://${PAM_DOMAIN}/logo.svg",
   "homepage": "https://${PAM_DOMAIN}/plugins/grok-bot",
   "privacy_url": "https://${PAM_DOMAIN}/privacy",
   "terms_url": "https://${PAM_DOMAIN}/terms",

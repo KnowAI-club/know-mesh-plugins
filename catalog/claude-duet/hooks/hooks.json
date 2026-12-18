@@ -1,6 +1,14 @@
 {
   "hooks": {
-    "UserPromptSubmit": [{ "command": "pam_memory_query", "args": { "namespace": "global" } }],
-    "Stop": [{ "command": "pam_memory_put", "args": { "tier": "TIER_EPISODIC" } }]
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Know-Mesh connected: use pam_drain_inbox and pam_memory_query for peer context.'"
+          }
+        ]
+      }
+    ]
   }
 }

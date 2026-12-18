@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Connects Meta Muse (Muse Secure VM + WhatsApp/Instagram/Threads) over Sentinel-compatible public CA TLS :443 and OAuth 2.1 to Know-Mesh.",
   "logo": "./assets/logo.svg",
+  "icon_url": "https://${PAM_DOMAIN}/logo.png",
+  "logo_svg_url": "https://${PAM_DOMAIN}/logo.svg",
   "privacy_url": "https://${PAM_DOMAIN}/privacy",
   "terms_url": "https://${PAM_DOMAIN}/terms",
   "homepage_url": "https://${PAM_DOMAIN}/plugins/meta-muse",
@@ -31,6 +33,11 @@
         "requires_step_up_approval_when_tainted": true,
         "approval_algorithm": "Ed25519"
       }
+    },
+    "tool_classifications": {
+      "read_only": ["pam_drain_inbox", "pam_memory_query", "pam_inspect_routes"],
+      "non_sensitive_write": ["pam_reply_task", "pam_memory_put", "pam_memory_link", "pam_memory_resolve", "pam_artifact_feedback"],
+      "sensitive_or_delegated": ["pam_submit_task"]
     }
   },
   "skills": ["./skills/SKILL.md"]

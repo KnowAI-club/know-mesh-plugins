@@ -1,21 +1,19 @@
 {
   "name": "know-mesh-marketplace",
   "owner": {
-    "name": "Know-Mesh Self-Hosted",
+    "name": "KnowAI Club",
     "email": "${PAM_SUPPORT_EMAIL}",
     "url": "${PAM_ORG_URL}"
   },
   "metadata": {
     "description": "Official Know-Mesh 24/7 bidirectional pure-gRPC & Streamable MCP personal agent plugin marketplace",
-    "version": "1.0.0",
-    "homepage": "https://${PAM_DOMAIN}",
-    "repository": "https://github.com/KnowAI-club/know-mesh-plugins"
+    "version": "1.0.0"
   },
   "plugins": [
     {
-      "name": "know-mesh-claude-duet",
+      "name": "know-mesh",
       "source": "./catalog/claude-duet",
-      "description": "Connects Claude Duet (24/7 Cloud VM + Claude Code) bidirectionally to Know-Mesh pure-gRPC Control Server with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
+      "description": "Connects Claude bidirectionally to your 24/7 self-hosted Know-Mesh pure-gRPC Personal Agent Mesh with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
       "version": "1.0.0",
       "category": "productivity",
       "keywords": ["know-mesh", "mcp", "multi-agent", "grpc", "memory", "orchestration"],

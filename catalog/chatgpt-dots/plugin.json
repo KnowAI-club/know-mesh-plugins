@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Connects ChatGPT & OpenAI Dots (24/7 Cloud VM) bidirectionally to Know-Mesh pure-gRPC Control Server with Streamable MCP 2025-03-26 and OAuth 2.1.",
   "logo": "./assets/logo.svg",
+  "icon_url": "https://${PAM_DOMAIN}/logo.png",
+  "logo_svg_url": "https://${PAM_DOMAIN}/logo.svg",
   "privacy_policy_url": "https://${PAM_DOMAIN}/privacy",
   "terms_of_service_url": "https://${PAM_DOMAIN}/terms",
   "homepage_url": "https://${PAM_DOMAIN}/plugins/chatgpt-dots",
@@ -35,5 +37,5 @@
       "fallback_bearer_env": "PAM_INGRESS_TOKEN"
     }
   },
-  "skills": ["./skills/SKILL.md"]
+  "skills": ["./skills/know-mesh/SKILL.md"]
 }
