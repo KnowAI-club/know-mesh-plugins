@@ -1,0 +1,11 @@
+{
+  "name": "know-mesh-grok-bot",
+  "version": "1.0.0",
+  "description": "Connects xAI Grok Bot (24/7 Cloud VM + Live X Firehose) to Know-Mesh pure-gRPC Control Server",
+  "plug": {
+    "transport": "streamable_http_mcp",
+    "url": "https://${PAM_DOMAIN}/ingress/grok-bot/mcp",
+    "authHeader": "Authorization: Bearer ${PAM_INGRESS_TOKEN}"
+  },
+  "skills": ["./skills/SKILL.md"]
+}

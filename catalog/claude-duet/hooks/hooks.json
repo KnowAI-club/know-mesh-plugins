@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [{ "command": "pam_memory_query", "args": { "namespace": "global" } }],
+    "Stop": [{ "command": "pam_memory_put", "args": { "tier": "TIER_EPISODIC" } }]
+  }
+}

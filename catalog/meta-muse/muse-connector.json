@@ -1,0 +1,12 @@
+{
+  "name": "know-mesh-meta-muse",
+  "version": "1.0.0",
+  "description": "Connects Meta Muse (Muse Secure VM + WhatsApp/Instagram/Threads) over Sentinel-compatible TLS:443 to Know-Mesh",
+  "connector": {
+    "transport": "streamable_http_mcp",
+    "url": "https://${PAM_DOMAIN}/ingress/meta-muse/mcp",
+    "requiresPublicCaTls443": true,
+    "auth": { "type": "bearer", "credentialsStoreKey": "PAM_INGRESS_TOKEN" }
+  },
+  "skills": ["./skills/SKILL.md"]
+}

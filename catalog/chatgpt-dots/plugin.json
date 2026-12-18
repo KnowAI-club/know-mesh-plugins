@@ -1,0 +1,11 @@
+{
+  "name": "know-mesh-chatgpt-dots",
+  "version": "1.0.0",
+  "description": "Connects ChatGPT & OpenAI Dots (24/7 Cloud VM) bidirectionally to Know-Mesh pure-gRPC Control Server",
+  "connector": {
+    "type": "mcp_streamable_http",
+    "endpoint": "https://${PAM_DOMAIN}/ingress/chatgpt-dots/mcp",
+    "auth": { "type": "bearer", "token_env": "PAM_INGRESS_TOKEN" }
+  },
+  "skills": ["./skills/SKILL.md"]
+}

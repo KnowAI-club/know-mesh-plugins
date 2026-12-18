@@ -1,0 +1,12 @@
+{
+  "name": "know-mesh-gemini-spark",
+  "version": "1.0.0",
+  "description": "Connects Gemini Spark (Tasks in Gemini + Google Workspace) & Gemini CLI to Know-Mesh",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "know-mesh": {
+      "httpUrl": "https://${PAM_DOMAIN}/ingress/gemini-spark/mcp",
+      "headers": { "Authorization": "Bearer ${PAM_INGRESS_TOKEN}" }
+    }
+  }
+}

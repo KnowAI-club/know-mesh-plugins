@@ -1,0 +1,14 @@
+{
+  "name": "know-mesh-claude-duet",
+  "version": "1.0.0",
+  "description": "Connects Claude Duet (24/7 Cloud VM + Claude Code) bidirectionally to Know-Mesh pure-gRPC Control Server",
+  "mcpServers": {
+    "know-mesh": {
+      "transport": "streamable_http",
+      "url": "https://${PAM_DOMAIN}/ingress/claude-duet/mcp",
+      "headers": { "Authorization": "Bearer ${PAM_INGRESS_TOKEN}" }
+    }
+  },
+  "skills": ["./skills/SKILL.md"],
+  "hooks": "./hooks/hooks.json"
+}

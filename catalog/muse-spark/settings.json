@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "know-mesh": {
+      "transport": "streamable_http",
+      "url": "https://${PAM_DOMAIN}/ingress/muse-spark/mcp",
+      "headers": { "Authorization": "Bearer ${PAM_INGRESS_TOKEN}" }
+    }
+  },
+  "skills": ["./skills/SKILL.md"]
+}
