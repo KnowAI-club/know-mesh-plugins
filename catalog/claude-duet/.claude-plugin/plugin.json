@@ -1,6 +1,6 @@
 {
   "name": "${PAM_APP_SLUG}",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Connects Claude to ${PAM_ORG_NAME}'s hosted ${PAM_APP_NAME} server to send prompts, store shared memory, and delegate tasks whose answers are written by external AI models run by OpenAI (ChatGPT), Google (Gemini), xAI (Grok), and Meta (Muse).",
   "author": {
     "name": "${PAM_ORG_NAME}",
