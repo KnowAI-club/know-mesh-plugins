@@ -12,9 +12,9 @@
 
 | Endpoint | Method | Auth | Purpose |
 | :--- | :--- | :--- | :--- |
-| `/healthz` | `GET` | None | Liveness probe for Docker / Kubernetes / VPS health checks. Returns `{ ok, plugins[] }`. |
+| `/healthz` | `GET` | None | Minimal liveness probe returning `{"ok":true,"status":"ready"}` without exposing internal plugin inventory. |
 | `/ingress/<plugin_id>/mcp` | `POST` | `Authorization: Bearer <token>` | Streamable MCP JSON-RPC 2.0 tool execution (`initialize`, `tools/list`, `tools/call`) bridged directly into `PamPluginDriver` gRPC RPCs. |
-| `/ingress/<plugin_id>/mcp` | `GET` | `Authorization: Bearer <token>` | Server-Sent Events (`text/event-stream`) server-initiated notification channel pushing `notifications/message` wake frames to connected vendor sessions. |
+| `/ingress/<plugin_id>/mcp` | `GET` | `Authorization: Bearer <token>` | Server-Sent Events (`text/event-stream`) server-initiated notification channel with `25s` `: keepalive` comments (stays inside upstream Nginx `3600s` read timeout). |
 
 ### Exposed MCP Tools (Identical Across All 6 Agents)
 1. `pam_submit_task` (`prompt`, `pillars[]`, `namespace`, `target_tool_id`) $\rightarrow$ `ControlPlaneService.SubmitTaskGraph`

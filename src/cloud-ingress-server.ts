@@ -202,15 +202,31 @@ export class CloudIngressServer {
   httpServer: http.Server;
   boundPort: number;
   sseClients: Map<string, Set<http.ServerResponse>>;
+  keepaliveTimer: NodeJS.Timeout | null;
 
   constructor(options: CloudIngressOptions) {
     this.options = options;
     this.boundPort = 0;
     this.sseClients = new Map();
+    this.keepaliveTimer = null;
     this.httpServer = http.createServer((req, res) => this.handleRequest(req, res));
   }
 
   async start(): Promise<number> {
+    this.keepaliveTimer = setInterval(() => {
+      const ping = `: keepalive ${Date.now()}\n\n`;
+      for (const set of this.sseClients.values()) {
+        for (const res of set) {
+          try {
+            res.write(ping);
+          } catch {
+            set.delete(res);
+          }
+        }
+      }
+    }, 25_000);
+    this.keepaliveTimer.unref?.();
+
     return new Promise((resolve, reject) => {
       this.httpServer.on('error', reject);
       this.httpServer.listen(this.options.port ?? 0, this.options.host ?? '127.0.0.1', () => {
@@ -222,6 +238,10 @@ export class CloudIngressServer {
   }
 
   async stop(): Promise<void> {
+    if (this.keepaliveTimer) {
+      clearInterval(this.keepaliveTimer);
+      this.keepaliveTimer = null;
+    }
     for (const set of this.sseClients.values()) {
       for (const res of set) {
         try {
@@ -274,8 +294,8 @@ export class CloudIngressServer {
   private handleRequest(req: http.IncomingMessage, res: http.ServerResponse): void {
     const url = req.url || '/';
     if (url === '/healthz') {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, plugins: [...this.options.drivers.keys()] }));
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, status: 'ready' }));
       return;
     }
 
