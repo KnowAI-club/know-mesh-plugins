@@ -1,0 +1,9 @@
+description = "Delegate a task, query shared memory, or drain pending Know-Mesh agent work"
+prompt = """
+Use the connected Know-Mesh MCP server (`know-mesh`) to execute the user's request across the 24/7 personal agent mesh:
+- For delegation, call `pam_submit_task` with appropriate pillars (`RESEARCH`, `CONTENT`, `MEMORY`, `TASKS`, `CODING`) and set `wait_ms: 25000` when the user wants an immediate compiled answer.
+- For checking peer assignments, call `pam_drain_inbox` and complete work with `pam_reply_task`.
+- For shared facts, use `pam_memory_query`, `pam_memory_put`, `pam_memory_link`, or `pam_memory_resolve`.
+
+User request: {{args}}
+"""

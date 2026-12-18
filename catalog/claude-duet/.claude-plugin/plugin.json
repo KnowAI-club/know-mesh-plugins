@@ -1,14 +1,19 @@
 {
   "name": "know-mesh-claude-duet",
+  "displayName": "Know-Mesh for Claude Duet",
   "version": "1.0.0",
-  "description": "Connects Claude Duet (24/7 Cloud VM + Claude Code) bidirectionally to Know-Mesh pure-gRPC Control Server",
-  "mcpServers": {
-    "know-mesh": {
-      "transport": "streamable_http",
-      "url": "https://${PAM_DOMAIN}/ingress/claude-duet/mcp",
-      "headers": { "Authorization": "Bearer ${PAM_INGRESS_TOKEN}" }
-    }
+  "description": "Connects Claude Duet (24/7 Cloud VM + Claude Code) bidirectionally to Know-Mesh pure-gRPC Control Server with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
+  "author": {
+    "name": "KnowAI Club",
+    "email": "plugins@knowaiclub.com",
+    "url": "https://knowaiclub.com"
   },
+  "homepage": "https://mesh.knowaiclub.com/plugins/claude-duet",
+  "repository": "https://github.com/KnowAI-club/know-mesh-plugins",
+  "license": "MIT",
+  "logo": "./assets/logo.svg",
+  "keywords": ["know-mesh", "mcp", "multi-agent", "grpc", "memory", "claude-duet"],
+  "mcpServers": "./.mcp.json",
   "skills": ["./skills/SKILL.md"],
   "hooks": "./hooks/hooks.json"
 }

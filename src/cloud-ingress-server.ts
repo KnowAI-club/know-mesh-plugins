@@ -7,6 +7,7 @@ import {
   PillarMask,
 } from '@know-mesh/proto';
 import type { PamPluginDriver } from './driver-sdk.ts';
+import { handleWellKnownAndOAuth, verifyPluginOrMasterToken } from './oauth-provider.ts';
 
 export interface WakeProvider {
   wake(pluginId: string, payload: { taskId: string; instruction: string; seqNo: number }): Promise<void>;
@@ -16,6 +17,7 @@ export interface CloudIngressOptions {
   host?: string;
   port?: number;
   bearerToken?: string;
+  publicBaseUrl?: string;
   drivers: Map<string, PamPluginDriver>;
   wakeProvider?: WakeProvider;
 }
@@ -23,7 +25,8 @@ export interface CloudIngressOptions {
 const MCP_TOOLS = [
   {
     name: 'pam_submit_task',
-    description: 'Delegate a single-pillar or multi-pillar task graph across connected 24/7 personal agents over pure gRPC.',
+    description:
+      'Delegate a single-pillar or multi-pillar task graph across connected 24/7 personal agents over pure gRPC. Optionally set wait_ms > 0 to await completion and receive hydrated artifact outputs.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -31,6 +34,7 @@ const MCP_TOOLS = [
         pillars: { type: 'array', items: { type: 'string', enum: ['RESEARCH', 'CONTENT', 'MEMORY', 'TASKS', 'CODING'] } },
         namespace: { type: 'string' },
         target_tool_id: { type: 'string' },
+        wait_ms: { type: 'number', description: 'Optional ms to wait for TaskGraph completion and hydrate artifact outputs (default 0 = async).' },
       },
       required: ['prompt'],
     },
@@ -85,6 +89,46 @@ const MCP_TOOLS = [
     },
   },
   {
+    name: 'pam_memory_link',
+    description: 'Create a typed causal edge between two Shared Memory records (DEPENDS_ON, PART_OF, CONFLICT_WITH, DERIVED_FROM).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        from_memory_id: { type: 'string' },
+        to_memory_id: { type: 'string' },
+        relation: { type: 'string', enum: ['DEPENDS_ON', 'PART_OF', 'CONFLICT_WITH', 'DERIVED_FROM'] },
+      },
+      required: ['from_memory_id', 'to_memory_id', 'relation'],
+    },
+  },
+  {
+    name: 'pam_memory_resolve',
+    description: 'Resolve a SimHash conflict between two canonical Shared Memory records by promoting the winning record.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        winning_memory_id: { type: 'string' },
+        losing_memory_id: { type: 'string' },
+        resolution_note: { type: 'string' },
+      },
+      required: ['winning_memory_id', 'losing_memory_id'],
+    },
+  },
+  {
+    name: 'pam_artifact_feedback',
+    description: 'Report consumer quality ACK/NACK feedback on a peer artifact to update the Bandit Utility Router Beta posterior.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        producer_attempt_id: { type: 'string' },
+        sha256_hex: { type: 'string' },
+        accepted: { type: 'boolean' },
+        reason: { type: 'string' },
+      },
+      required: ['producer_attempt_id', 'sha256_hex', 'accepted'],
+    },
+  },
+  {
     name: 'pam_inspect_routes',
     description: 'Inspect live Bandit Utility Router rankings for any capability pillar.',
     inputSchema: {
@@ -97,9 +141,25 @@ const MCP_TOOLS = [
   },
 ];
 
-export async function handleMcpJsonRpc(driver: PamPluginDriver, body: any): Promise<any> {
-  const id = body.id ?? null;
+async function handleSingleMcpJsonRpc(driver: PamPluginDriver, body: any): Promise<any | null> {
+  if (!body || typeof body !== 'object') {
+    return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } };
+  }
+
   const method = body.method;
+  const hasId = Object.prototype.hasOwnProperty.call(body, 'id') && body.id !== undefined;
+
+  // JSON-RPC 2.0 / MCP 2025-03-26 notifications MUST NOT return a response body
+  if (
+    method === 'notifications/initialized' ||
+    method === 'notifications/cancelled' ||
+    (typeof method === 'string' && method.startsWith('notifications/')) ||
+    !hasId
+  ) {
+    return null;
+  }
+
+  const id = body.id;
 
   if (method === 'initialize') {
     return {
@@ -107,10 +167,26 @@ export async function handleMcpJsonRpc(driver: PamPluginDriver, body: any): Prom
       id,
       result: {
         protocolVersion: '2025-03-26',
-        capabilities: { tools: { listChanged: false } },
+        capabilities: {
+          tools: { listChanged: false },
+          resources: { listChanged: false },
+          prompts: { listChanged: false },
+        },
         serverInfo: { name: `know-mesh-plugin-${driver.config.pluginId}`, version: '1.0.0' },
       },
     };
+  }
+
+  if (method === 'ping') {
+    return { jsonrpc: '2.0', id, result: {} };
+  }
+
+  if (method === 'resources/list') {
+    return { jsonrpc: '2.0', id, result: { resources: [] } };
+  }
+
+  if (method === 'prompts/list') {
+    return { jsonrpc: '2.0', id, result: { prompts: [] } };
   }
 
   if (method === 'tools/list') {
@@ -139,6 +215,34 @@ export async function handleMcpJsonRpc(driver: PamPluginDriver, body: any): Prom
           namespace: args.namespace || 'global',
         },
       });
+
+      const waitMs = Number(args.wait_ms ?? 0);
+      if (waitMs > 0 && data?.graph_id) {
+        const awaited = await driver.awaitTaskGraph(data.graph_id, waitMs);
+        const hydratedOutputs = await Promise.all(
+          (awaited.outputs || []).map(async (out) => {
+            let artifactText = '';
+            if (out.artifact) {
+              try {
+                const buf = await driver.getArtifact(out.artifact);
+                artifactText = buf.toString('utf8');
+              } catch {
+                artifactText = out.artifact.synopsis || '';
+              }
+            }
+            return {
+              ...out,
+              artifact_text: artifactText,
+            };
+          }),
+        );
+        data = {
+          ...data,
+          completed: awaited.completed,
+          status: awaited.status,
+          outputs: hydratedOutputs,
+        };
+      }
     } else if (name === 'pam_drain_inbox') {
       data = { pending_tasks: driver.drainInbox() };
     } else if (name === 'pam_reply_task') {
@@ -171,6 +275,22 @@ export async function handleMcpJsonRpc(driver: PamPluginDriver, body: any): Prom
         ftsQuery: args.query || '',
         tiers: args.tiers || [MemoryTier.CANONICAL],
       });
+    } else if (name === 'pam_memory_link') {
+      data = await driver.linkMemory(args.from_memory_id, args.to_memory_id, args.relation || 'DEPENDS_ON');
+    } else if (name === 'pam_memory_resolve') {
+      data = await driver.resolveMemoryConflict(
+        args.winning_memory_id,
+        args.losing_memory_id,
+        args.resolution_note || '',
+      );
+    } else if (name === 'pam_artifact_feedback') {
+      await driver.reportArtifactFeedback(
+        args.producer_attempt_id,
+        args.sha256_hex,
+        Boolean(args.accepted),
+        args.reason || '',
+      );
+      data = { ok: true };
     } else if (name === 'pam_inspect_routes') {
       data = await driver.inspectRoutes(args.pillar || CapabilityPillar.RESEARCH);
     } else {
@@ -191,14 +311,32 @@ export async function handleMcpJsonRpc(driver: PamPluginDriver, body: any): Prom
   return { jsonrpc: '2.0', id, error: { code: -32601, message: `Unsupported MCP method: ${method}` } };
 }
 
+export async function handleMcpJsonRpc(driver: PamPluginDriver, body: any): Promise<any | null> {
+  if (Array.isArray(body)) {
+    if (body.length === 0) {
+      return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid empty JSON-RPC batch' } };
+    }
+    const results = await Promise.all(body.map((item) => handleSingleMcpJsonRpc(driver, item)));
+    const nonNull = results.filter((r) => r !== null);
+    return nonNull.length > 0 ? nonNull : null;
+  }
+  return handleSingleMcpJsonRpc(driver, body);
+}
+
+function hasInitializeMethod(body: any): boolean {
+  if (Array.isArray(body)) return body.some((item) => item?.method === 'initialize');
+  return body?.method === 'initialize';
+}
+
 /**
- * 24/7 Headless Cloud Streamable-MCP & Async Push-Wake Multiplexer.
+ * 24/7 Headless Cloud Streamable-MCP (2025-03-26) & Stateless OAuth 2.1 Ingress Multiplexer.
  * Terminates vendor cloud MCP connectors (Claude Duet, ChatGPT Dots, Grok Bot, Meta Muse behind Sentinel, Gemini)
  * at /ingress/<plugin_id>/mcp and translates immediately into pure gRPC calls over PamPluginDriver.
  * Requires ZERO open user laptop.
  */
 export class CloudIngressServer {
   options: CloudIngressOptions;
+  publicBaseUrl: string;
   httpServer: http.Server;
   boundPort: number;
   sseClients: Map<string, Set<http.ServerResponse>>;
@@ -206,10 +344,20 @@ export class CloudIngressServer {
 
   constructor(options: CloudIngressOptions) {
     this.options = options;
+    this.publicBaseUrl = (
+      options.publicBaseUrl || `https://${process.env.PAM_DOMAIN || 'mesh.knowaiclub.com'}`
+    ).replace(/\/+$/, '');
     this.boundPort = 0;
     this.sseClients = new Map();
     this.keepaliveTimer = null;
-    this.httpServer = http.createServer((req, res) => this.handleRequest(req, res));
+    this.httpServer = http.createServer((req, res) => {
+      this.handleRequest(req, res).catch((err: any) => {
+        if (!res.headersSent) {
+          res.writeHead(500, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: err?.message ?? 'Internal server error' }));
+        }
+      });
+    });
   }
 
   async start(): Promise<number> {
@@ -282,30 +430,35 @@ export class CloudIngressServer {
     }
   }
 
-  private checkAuth(req: http.IncomingMessage): boolean {
+  private checkAuthForPlugin(req: http.IncomingMessage, pluginId: string): boolean {
     if (!this.options.bearerToken) return true;
     const auth = req.headers.authorization || '';
-    const expected = `Bearer ${this.options.bearerToken}`;
-    const ba = Buffer.from(auth);
-    const bb = Buffer.from(expected);
-    return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+    if (!auth.startsWith('Bearer ')) return false;
+    const provided = auth.slice(7).trim();
+    return verifyPluginOrMasterToken(provided, this.options.bearerToken, pluginId);
   }
 
-  private handleRequest(req: http.IncomingMessage, res: http.ServerResponse): void {
-    const url = req.url || '/';
-    if (url === '/healthz') {
+  private async handleRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+    const parsedUrl = new URL(req.url || '/', this.publicBaseUrl);
+    const pathname = parsedUrl.pathname;
+
+    if (pathname === '/healthz') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ ok: true, status: 'ready' }));
       return;
     }
 
-    if (!this.checkAuth(req)) {
-      res.writeHead(401, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Unauthorized' }));
-      return;
+    // Route /.well-known/* and /ingress/oauth/* BEFORE bearer auth check
+    if (pathname.startsWith('/.well-known/') || pathname.startsWith('/ingress/oauth/')) {
+      const handled = await handleWellKnownAndOAuth(req, res, {
+        publicBaseUrl: this.publicBaseUrl,
+        masterToken: this.options.bearerToken || '',
+        pluginIds: Array.from(this.options.drivers.keys()),
+      });
+      if (handled) return;
     }
 
-    const match = /^\/ingress\/([a-z0-9-]+)\/mcp$/.exec(url);
+    const match = /^\/ingress\/([a-z0-9-]+)\/mcp$/.exec(pathname);
     if (!match) {
       res.writeHead(404, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ error: 'Unknown ingress route; expected /ingress/<plugin_id>/mcp' }));
@@ -313,10 +466,27 @@ export class CloudIngressServer {
     }
 
     const pluginId = match[1];
+
+    if (!this.checkAuthForPlugin(req, pluginId)) {
+      res.writeHead(401, {
+        'content-type': 'application/json',
+        'www-authenticate': `Bearer resource_metadata="${this.publicBaseUrl}/.well-known/oauth-protected-resource", scope="mcp:tools mcp:memory offline_access"`,
+      });
+      res.end(JSON.stringify({ error: 'Unauthorized' }));
+      return;
+    }
+
     const driver = this.options.drivers.get(pluginId);
     if (!driver) {
       res.writeHead(404, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ error: `Plugin '${pluginId}' not loaded on this ingress host` }));
+      return;
+    }
+
+    // Streamable MCP DELETE -> session termination
+    if (req.method === 'DELETE') {
+      res.writeHead(204);
+      res.end();
       return;
     }
 
@@ -342,7 +512,18 @@ export class CloudIngressServer {
         try {
           const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           const reply = await handleMcpJsonRpc(driver, parsed);
-          res.writeHead(200, { 'content-type': 'application/json' });
+          if (reply === null) {
+            res.writeHead(202);
+            res.end();
+            return;
+          }
+          const headers: Record<string, string> = { 'content-type': 'application/json' };
+          if (hasInitializeMethod(parsed)) {
+            const incomingSession = req.headers['mcp-session-id'];
+            headers['mcp-session-id'] =
+              typeof incomingSession === 'string' && incomingSession ? incomingSession : crypto.randomUUID();
+          }
+          res.writeHead(200, headers);
           res.end(JSON.stringify(reply));
         } catch (err: any) {
           res.writeHead(400, { 'content-type': 'application/json' });

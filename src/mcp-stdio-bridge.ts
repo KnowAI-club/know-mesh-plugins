@@ -15,7 +15,9 @@ export function attachStdioMcpBridge(driver: PamPluginDriver): void {
     try {
       const req = JSON.parse(trimmed);
       const reply = await handleMcpJsonRpc(driver, req);
-      process.stdout.write(JSON.stringify(reply) + '\n');
+      if (reply !== null) {
+        process.stdout.write(JSON.stringify(reply) + '\n');
+      }
     } catch (err: any) {
       process.stdout.write(
         JSON.stringify({

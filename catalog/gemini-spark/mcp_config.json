@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "know-mesh": {
+      "httpUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/gemini-spark/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PAM_INGRESS_TOKEN}"
+      },
+      "oauth": {
+        "authorizationUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/authorize?plugin_id=gemini-spark",
+        "tokenUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/token",
+        "registrationUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/register",
+        "scopes": ["mcp:tools", "mcp:memory", "offline_access"]
+      }
+    }
+  }
+}

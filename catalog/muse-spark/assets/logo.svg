@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Know-Mesh Muse Spark Logo">
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="#160B24" stroke="#A855F7" stroke-width="4" />
+  <path d="M44 48 L30 64 L44 80" fill="none" stroke="#F472B6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M84 48 L98 64 L84 80" fill="none" stroke="#F472B6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 36 C65 52 72 62 82 64 C72 66 65 76 64 92 C63 76 56 66 46 64 C56 62 63 52 64 36 Z" fill="#E9D5FF" />
+</svg>

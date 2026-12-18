@@ -1,12 +1,37 @@
 {
+  "schema_version": "1.0",
   "name": "know-mesh-meta-muse",
+  "display_name": "Know-Mesh for Meta Muse",
   "version": "1.0.0",
-  "description": "Connects Meta Muse (Muse Secure VM + WhatsApp/Instagram/Threads) over Sentinel-compatible TLS:443 to Know-Mesh",
+  "description": "Connects Meta Muse (Muse Secure VM + WhatsApp/Instagram/Threads) over Sentinel-compatible public CA TLS :443 and OAuth 2.1 to Know-Mesh.",
+  "logo": "./assets/logo.svg",
+  "privacy_url": "https://mesh.knowaiclub.com/privacy",
+  "terms_url": "https://mesh.knowaiclub.com/terms",
+  "homepage_url": "https://mesh.knowaiclub.com/plugins/meta-muse",
   "connector": {
     "transport": "streamable_http_mcp",
-    "url": "https://${PAM_DOMAIN}/ingress/meta-muse/mcp",
+    "protocol_version": "2025-03-26",
+    "url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/meta-muse/mcp",
+    "port": 443,
     "requiresPublicCaTls443": true,
-    "auth": { "type": "bearer", "credentialsStoreKey": "PAM_INGRESS_TOKEN" }
+    "sentinel_egress_profile": "tls13-public-ca-strict",
+    "auth": {
+      "type": "oauth2.1",
+      "pkce_method": "S256",
+      "discovery_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource",
+      "authorization_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/authorize?plugin_id=meta-muse",
+      "token_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/token",
+      "registration_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/register",
+      "credentialsStoreKey": "PAM_INGRESS_TOKEN",
+      "scopes": ["mcp:tools", "mcp:memory", "offline_access"]
+    },
+    "hitl_scopes": {
+      "external_publish": {
+        "channels": ["instagram_reels", "threads_social", "whatsapp_native"],
+        "requires_step_up_approval_when_tainted": true,
+        "approval_algorithm": "Ed25519"
+      }
+    }
   },
   "skills": ["./skills/SKILL.md"]
 }

@@ -10,11 +10,14 @@ import {
   loadPamProto,
 } from '@know-mesh/proto';
 import type {
+  ApprovalTicketView,
   ArtifactRef,
+  AwaitTaskGraphResponse,
   CapabilityPillarName,
   CompoundPrompt,
   ContextSlice,
   IntegrityLevelName,
+  MemoryRecord,
   MemoryTierName,
   OutcomeCodeName,
   PillarRegistration,
@@ -458,6 +461,15 @@ export class PamPluginDriver {
     });
   }
 
+  async awaitTaskGraph(graphId: string, timeoutMs = 30_000): Promise<AwaitTaskGraphResponse> {
+    return new Promise((resolve, reject) => {
+      this.controlClient.AwaitTaskGraph(
+        { graph_id: graphId, timeout_ms: timeoutMs },
+        (err: any, resp: AwaitTaskGraphResponse) => (err ? reject(err) : resolve(resp)),
+      );
+    });
+  }
+
   async putMemory(req: {
     turnId?: string;
     tier: MemoryTierName;
@@ -542,6 +554,48 @@ export class PamPluginDriver {
       this.govClient.InspectRoutes(
         { pillar, req_features: reqFeatures, opt_features: optFeatures },
         (err: any, resp: any) => (err ? reject(err) : resolve(resp)),
+      );
+    });
+  }
+
+  async resolveMemoryConflict(winningId: string, losingId: string, note = ''): Promise<MemoryRecord> {
+    return new Promise((resolve, reject) => {
+      this.govClient.ResolveMemoryConflict(
+        {
+          plugin_id: this.config.pluginId,
+          winning_memory_id: winningId,
+          losing_memory_id: losingId,
+          resolution_note: note,
+        },
+        (err: any, resp: MemoryRecord) => (err ? reject(err) : resolve(resp)),
+      );
+    });
+  }
+
+  async listApprovalTickets(includeResolved = false): Promise<{ tickets: ApprovalTicketView[] }> {
+    return new Promise((resolve, reject) => {
+      this.govClient.ListApprovalTickets(
+        { include_resolved: includeResolved },
+        (err: any, resp: { tickets: ApprovalTicketView[] }) => (err ? reject(err) : resolve(resp)),
+      );
+    });
+  }
+
+  async grantStepUpApproval(
+    ticketId: string,
+    approved: boolean,
+    signature: Buffer,
+    note = '',
+  ): Promise<{ ok: boolean; message: string }> {
+    return new Promise((resolve, reject) => {
+      this.govClient.GrantStepUpApproval(
+        {
+          ticket_id: ticketId,
+          approved,
+          ed25519_signature: signature,
+          note,
+        },
+        (err: any, resp: { ok: boolean; message: string }) => (err ? reject(err) : resolve(resp)),
       );
     });
   }
