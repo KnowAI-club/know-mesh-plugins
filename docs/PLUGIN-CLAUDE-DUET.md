@@ -3,8 +3,8 @@
 - **Vendor:** Anthropic (Claude Duet 24/7 Cloud VM + Claude Code)
 - **Plugin Directory:** `packages/plugins/catalog/claude-duet/`
 - **Marketplace Entry:** `packages/plugins/.claude-plugin/marketplace.json` (`know-mesh-claude-duet`)
-- **Cloud Ingress URL:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/claude-duet/mcp`
-- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource`
+- **Cloud Ingress URL:** `https://${PAM_DOMAIN}/ingress/claude-duet/mcp`
+- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN}/.well-known/oauth-protected-resource`
 
 ## 1. Bundle Files
 - `.claude-plugin/plugin.json` — Official Claude Plugin Marketplace manifest (`logo`, `author`, `repository`, `mcpServers`, `skills`, `hooks`)

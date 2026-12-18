@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "description": "Connects Claude Duet (24/7 Cloud VM + Claude Code) bidirectionally to Know-Mesh pure-gRPC Control Server with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
   "author": {
-    "name": "KnowAI Club",
-    "email": "plugins@knowaiclub.com",
-    "url": "https://knowaiclub.com"
+    "name": "Know-Mesh Self-Hosted",
+    "email": "${PAM_SUPPORT_EMAIL}",
+    "url": "${PAM_ORG_URL}"
   },
   "homepage": "https://${PAM_DOMAIN}/plugins/claude-duet",
   "repository": "https://github.com/KnowAI-club/know-mesh-plugins",

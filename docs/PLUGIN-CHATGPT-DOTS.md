@@ -2,9 +2,9 @@
 
 - **Vendor:** OpenAI (ChatGPT & OpenAI Dots 24/7 Cloud VM)
 - **Plugin Directory:** `packages/plugins/catalog/chatgpt-dots/`
-- **Cloud Ingress URL:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/chatgpt-dots/mcp`
-- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource`
-- **Legal URLs:** `https://mesh.knowaiclub.com/privacy` | `https://mesh.knowaiclub.com/terms`
+- **Cloud Ingress URL:** `https://${PAM_DOMAIN}/ingress/chatgpt-dots/mcp`
+- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN}/.well-known/oauth-protected-resource`
+- **Legal URLs:** `https://${PAM_DOMAIN}/privacy` | `https://${PAM_DOMAIN}/terms`
 
 ## 1. Bundle Files
 - `plugin.json` — OpenAI Marketplace connector manifest with `com.openai` metadata, OAuth 2.1 PKCE URLs, privacy/terms URLs, and Streamable MCP `2025-03-26` endpoint

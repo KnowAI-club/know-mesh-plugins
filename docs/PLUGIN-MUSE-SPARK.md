@@ -2,8 +2,8 @@
 
 - **Vendor:** Meta (Muse Spark — Visual Chain-of-Thought + Creative Coding)
 - **Plugin Directory:** `packages/plugins/catalog/muse-spark/`
-- **Cloud Ingress URL:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/muse-spark/mcp`
-- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource`
+- **Cloud Ingress URL:** `https://${PAM_DOMAIN}/ingress/muse-spark/mcp`
+- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN}/.well-known/oauth-protected-resource`
 
 ## 1. Bundle Files
 - `plugin.json` — Marketplace metadata (`name`, `displayName`, `logo`, `privacyUrl`, `termsUrl`, `settingsFile`)

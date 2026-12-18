@@ -2,8 +2,8 @@
 
 - **Vendor:** Google (Gemini Spark / Tasks in Gemini + Google Workspace + Gemini CLI)
 - **Plugin Directory:** `packages/plugins/catalog/gemini-spark/`
-- **Cloud Ingress URL:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/gemini-spark/mcp`
-- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource`
+- **Cloud Ingress URL:** `https://${PAM_DOMAIN}/ingress/gemini-spark/mcp`
+- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN}/.well-known/oauth-protected-resource`
 
 ## 1. Bundle Files
 - `plugin.json` — Strict Gemini Extension Marketplace schema (`name`, `displayName`, `version`, `description`, `logo`, 3 `suggestedPrompts`, `author`, `homepage`, `repository`)

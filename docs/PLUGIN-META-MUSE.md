@@ -2,9 +2,9 @@
 
 - **Vendor:** Meta (Muse Secure VM + Instagram Reels, WhatsApp Native, Threads Social)
 - **Plugin Directory:** `packages/plugins/catalog/meta-muse/`
-- **Cloud Ingress URL:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/meta-muse/mcp`
-- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource`
-- **Legal URLs:** `https://mesh.knowaiclub.com/privacy` | `https://mesh.knowaiclub.com/terms`
+- **Cloud Ingress URL:** `https://${PAM_DOMAIN}/ingress/meta-muse/mcp`
+- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN}/.well-known/oauth-protected-resource`
+- **Legal URLs:** `https://${PAM_DOMAIN}/privacy` | `https://${PAM_DOMAIN}/terms`
 
 ## 1. Bundle Files
 - `muse-connector.json` — Meta Sentinel-compatible TLS `:443` connector manifest with OAuth 2.1 PKCE `S256`, HITL external-publish scopes (Ed25519 step-up approval when tainted), privacy & terms URLs

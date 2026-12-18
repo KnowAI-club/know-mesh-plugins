@@ -2,8 +2,8 @@
 
 - **Vendor:** xAI (Grok Bot 24/7 Cloud VM + Live X Firehose)
 - **Plugin Directory:** `packages/plugins/catalog/grok-bot/`
-- **Cloud Ingress URL:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/grok-bot/mcp`
-- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource`
+- **Cloud Ingress URL:** `https://${PAM_DOMAIN}/ingress/grok-bot/mcp`
+- **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN}/.well-known/oauth-protected-resource`
 
 ## 1. Bundle Files
 - `grok-plugin.json` — xAI Grok Plug manifest with Streamable MCP `2025-03-26`, OAuth 2.1 endpoints, and DIFC security declaration

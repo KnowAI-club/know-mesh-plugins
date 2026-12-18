@@ -8,7 +8,7 @@
   "privacy_policy_url": "https://${PAM_DOMAIN}/privacy",
   "terms_of_service_url": "https://${PAM_DOMAIN}/terms",
   "homepage_url": "https://${PAM_DOMAIN}/plugins/chatgpt-dots",
-  "support_email": "plugins@knowaiclub.com",
+  "support_email": "${PAM_SUPPORT_EMAIL}",
   "com.openai": {
     "connector_type": "mcp_streamable_http",
     "protocol_version": "2025-03-26",
