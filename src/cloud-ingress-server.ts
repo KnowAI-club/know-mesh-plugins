@@ -7,7 +7,12 @@ import {
   PillarMask,
 } from '@know-mesh/proto';
 import type { PamPluginDriver } from './driver-sdk.ts';
-import { handleWellKnownAndOAuth, verifyPluginOrMasterToken } from './oauth-provider.ts';
+import {
+  getOAuthConfig,
+  handleWellKnownAndOAuth,
+  resolvePublicBaseUrl,
+  verifyPluginOrMasterToken,
+} from './oauth-provider.ts';
 
 export interface WakeProvider {
   wake(pluginId: string, payload: { taskId: string; instruction: string; seqNo: number }): Promise<void>;
@@ -18,6 +23,7 @@ export interface CloudIngressOptions {
   port?: number;
   bearerToken?: string;
   publicBaseUrl?: string;
+  sseKeepaliveMs?: number;
   drivers: Map<string, PamPluginDriver>;
   wakeProvider?: WakeProvider;
 }
@@ -344,9 +350,7 @@ export class CloudIngressServer {
 
   constructor(options: CloudIngressOptions) {
     this.options = options;
-    this.publicBaseUrl = (
-      options.publicBaseUrl || `https://${process.env.PAM_DOMAIN || 'mesh.knowaiclub.com'}`
-    ).replace(/\/+$/, '');
+    this.publicBaseUrl = (options.publicBaseUrl || '').trim().replace(/\/+$/, '');
     this.boundPort = 0;
     this.sseClients = new Map();
     this.keepaliveTimer = null;
@@ -361,6 +365,9 @@ export class CloudIngressServer {
   }
 
   async start(): Promise<number> {
+    const keepaliveMs =
+      this.options.sseKeepaliveMs ??
+      (Number(process.env.PAM_SSE_KEEPALIVE_MS) > 0 ? Number(process.env.PAM_SSE_KEEPALIVE_MS) : 25_000);
     this.keepaliveTimer = setInterval(() => {
       const ping = `: keepalive ${Date.now()}\n\n`;
       for (const set of this.sseClients.values()) {
@@ -372,7 +379,7 @@ export class CloudIngressServer {
           }
         }
       }
-    }, 25_000);
+    }, keepaliveMs);
     this.keepaliveTimer.unref?.();
 
     return new Promise((resolve, reject) => {
@@ -439,7 +446,8 @@ export class CloudIngressServer {
   }
 
   private async handleRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-    const parsedUrl = new URL(req.url || '/', this.publicBaseUrl);
+    const origin = resolvePublicBaseUrl(req, this.publicBaseUrl);
+    const parsedUrl = new URL(req.url || '/', origin);
     const pathname = parsedUrl.pathname;
 
     if (pathname === '/healthz') {
@@ -451,7 +459,7 @@ export class CloudIngressServer {
     // Route /.well-known/* and /ingress/oauth/* BEFORE bearer auth check
     if (pathname.startsWith('/.well-known/') || pathname.startsWith('/ingress/oauth/')) {
       const handled = await handleWellKnownAndOAuth(req, res, {
-        publicBaseUrl: this.publicBaseUrl,
+        publicBaseUrl: origin,
         masterToken: this.options.bearerToken || '',
         pluginIds: Array.from(this.options.drivers.keys()),
       });
@@ -468,9 +476,10 @@ export class CloudIngressServer {
     const pluginId = match[1];
 
     if (!this.checkAuthForPlugin(req, pluginId)) {
+      const scopes = getOAuthConfig().supportedScopes.join(' ');
       res.writeHead(401, {
         'content-type': 'application/json',
-        'www-authenticate': `Bearer resource_metadata="${this.publicBaseUrl}/.well-known/oauth-protected-resource", scope="mcp:tools mcp:memory offline_access"`,
+        'www-authenticate': `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource", scope="${scopes}"`,
       });
       res.end(JSON.stringify({ error: 'Unauthorized' }));
       return;

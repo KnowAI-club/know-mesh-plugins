@@ -22,6 +22,7 @@ export class WebhookWakeProvider implements WakeProvider {
   maxRetries: number;
   env: NodeJS.ProcessEnv;
   fetchImpl: typeof fetch;
+  pluginUrlOverrides: Map<string, string>;
 
   constructor(options: WebhookWakeProviderOptions = {}) {
     this.env = options.env ?? process.env;
@@ -30,12 +31,26 @@ export class WebhookWakeProvider implements WakeProvider {
       this.env.PAM_WAKE_SIGNING_SECRET ??
       this.env.PAM_SHARED_SECRET ??
       'know-mesh-dev-secret';
-    this.timeoutMs = options.timeoutMs ?? 5_000;
-    this.maxRetries = options.maxRetries ?? 2;
+    const envTimeout = Number(this.env.PAM_WAKE_TIMEOUT_MS);
+    const envRetries = Number(this.env.PAM_WAKE_MAX_RETRIES);
+    this.timeoutMs = options.timeoutMs ?? (Number.isFinite(envTimeout) && envTimeout > 0 ? envTimeout : 5_000);
+    this.maxRetries = options.maxRetries ?? (Number.isFinite(envRetries) && envRetries >= 0 ? envRetries : 2);
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    this.pluginUrlOverrides = new Map();
+  }
+
+  setPluginWakeUrls(urls: Record<string, string>): void {
+    this.pluginUrlOverrides.clear();
+    for (const [pluginId, url] of Object.entries(urls || {})) {
+      if (url && url.trim()) {
+        this.pluginUrlOverrides.set(pluginId, url.trim());
+      }
+    }
   }
 
   resolveWebhookUrl(pluginId: string): string | null {
+    const override = this.pluginUrlOverrides.get(pluginId);
+    if (override) return override;
     const upperSnake = pluginId.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
     const perPluginKey = `PAM_WAKE_${upperSnake}_URL`;
     const url = this.env[perPluginKey] || this.env.PAM_WAKE_WEBHOOK_URL || '';

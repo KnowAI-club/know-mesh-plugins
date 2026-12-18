@@ -5,19 +5,19 @@
   "version": "1.0.0",
   "description": "Connects xAI Grok Bot (24/7 Cloud VM + Live X Firehose) to Know-Mesh pure-gRPC Control Server with DIFC UNTRUSTED_EXTERNAL taint isolation and OAuth 2.1.",
   "logo": "./assets/logo.svg",
-  "homepage": "https://mesh.knowaiclub.com/plugins/grok-bot",
-  "privacy_url": "https://mesh.knowaiclub.com/privacy",
-  "terms_url": "https://mesh.knowaiclub.com/terms",
+  "homepage": "https://${PAM_DOMAIN}/plugins/grok-bot",
+  "privacy_url": "https://${PAM_DOMAIN}/privacy",
+  "terms_url": "https://${PAM_DOMAIN}/terms",
   "plug": {
     "transport": "streamable_http_mcp",
     "protocol_version": "2025-03-26",
-    "url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/grok-bot/mcp",
+    "url": "https://${PAM_DOMAIN}/ingress/grok-bot/mcp",
     "authHeader": "Authorization: Bearer ${PAM_INGRESS_TOKEN}",
     "oauth": {
-      "discovery_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource",
-      "authorization_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/authorize?plugin_id=grok-bot",
-      "token_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/token",
-      "registration_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/register",
+      "discovery_url": "https://${PAM_DOMAIN}/.well-known/oauth-protected-resource",
+      "authorization_url": "https://${PAM_DOMAIN}/ingress/oauth/authorize?plugin_id=grok-bot",
+      "token_url": "https://${PAM_DOMAIN}/ingress/oauth/token",
+      "registration_url": "https://${PAM_DOMAIN}/ingress/oauth/register",
       "scopes": ["mcp:tools", "mcp:memory", "offline_access"]
     }
   },

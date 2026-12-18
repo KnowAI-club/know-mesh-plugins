@@ -16,10 +16,29 @@ interface SignedOAuthPayload {
   code_challenge?: string;
 }
 
-const SUPPORTED_SCOPES = ['mcp:tools', 'mcp:memory', 'offline_access'] as const;
-const ACCESS_TOKEN_TTL_SEC = 86_400; // 24 hours
-const REFRESH_TOKEN_TTL_SEC = 30 * 86_400; // 30 days
-const AUTH_CODE_TTL_MS = 5 * 60_000; // 5 minutes
+const DEFAULT_SUPPORTED_SCOPES = ['mcp:tools', 'mcp:memory', 'offline_access'];
+
+export function getOAuthConfig(env: Record<string, string | undefined> = process.env): {
+  supportedScopes: string[];
+  accessTokenTtlSec: number;
+  refreshTokenTtlSec: number;
+  authCodeTtlMs: number;
+} {
+  const rawScopes = (env.PAM_OAUTH_SCOPES || '').trim();
+  const supportedScopes = rawScopes
+    ? rawScopes.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean)
+    : [...DEFAULT_SUPPORTED_SCOPES];
+  const parsePos = (val: string | undefined, fallback: number): number => {
+    const n = Number(val);
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  };
+  return {
+    supportedScopes: supportedScopes.length > 0 ? supportedScopes : [...DEFAULT_SUPPORTED_SCOPES],
+    accessTokenTtlSec: parsePos(env.PAM_OAUTH_ACCESS_TTL_SEC, 86_400),
+    refreshTokenTtlSec: parsePos(env.PAM_OAUTH_REFRESH_TTL_SEC, 30 * 86_400),
+    authCodeTtlMs: parsePos(env.PAM_OAUTH_CODE_TTL_MS, 5 * 60_000),
+  };
+}
 
 function timingSafeEqualStr(a: string, b: string): boolean {
   const ba = Buffer.from(a, 'utf8');
@@ -68,6 +87,31 @@ function verifyOAuthPayload(
   } catch {
     return null;
   }
+}
+
+/**
+ * Resolves the public origin for a self-hosted Know-Mesh deployment without hardcoding any vendor domain.
+ * Priority: explicit configuredBaseUrl -> PAM_PUBLIC_URL -> https://${PAM_DOMAIN} -> X-Forwarded-Proto/Host -> Host.
+ */
+export function resolvePublicBaseUrl(req?: http.IncomingMessage, configuredBaseUrl?: string): string {
+  const explicit = (configuredBaseUrl || '').trim();
+  if (explicit) return explicit.replace(/\/+$/, '');
+
+  const envUrl = (process.env.PAM_PUBLIC_URL || '').trim();
+  if (envUrl) return envUrl.replace(/\/+$/, '');
+
+  const envDomain = (process.env.PAM_DOMAIN || '').trim();
+  if (envDomain) return `https://${envDomain.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
+
+  if (req) {
+    const xfProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const proto = xfProto || 'http';
+    const xfHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const host = xfHost || String(req.headers.host || 'localhost:8443').trim();
+    return `${proto}://${host}`.replace(/\/+$/, '');
+  }
+
+  return 'http://localhost:8443';
 }
 
 /**
@@ -198,7 +242,7 @@ function renderConsentHtml(params: {
     <div class="meta">
       <div><strong>Client:</strong> ${escapeHtml(params.clientId || 'mcp-client')}</div>
       <div><strong>Agent Scope:</strong> ${escapeHtml(params.pluginId || '*')}</div>
-      <div><strong>Scopes:</strong> ${escapeHtml(params.scope || SUPPORTED_SCOPES.join(' '))}</div>
+      <div><strong>Scopes:</strong> ${escapeHtml(params.scope || DEFAULT_SUPPORTED_SCOPES.join(' '))}</div>
     </div>
     ${errBanner}
     <form method="POST" action="/ingress/oauth/authorize">
@@ -232,6 +276,7 @@ export async function handleWellKnownAndOAuth(
   const parsedUrl = new URL(req.url || '/', baseUrl);
   const pathname = parsedUrl.pathname;
   const method = (req.method || 'GET').toUpperCase();
+  const oauthCfg = getOAuthConfig();
 
   // 1. RFC 9728 OAuth 2.0 Protected Resource Metadata
   if (
@@ -242,7 +287,7 @@ export async function handleWellKnownAndOAuth(
     sendJson(res, 200, {
       resource: baseUrl,
       authorization_servers: [baseUrl],
-      scopes_supported: [...SUPPORTED_SCOPES],
+      scopes_supported: [...oauthCfg.supportedScopes],
       bearer_methods_supported: ['header'],
       resource_documentation: `${baseUrl}/docs`,
     });
@@ -262,7 +307,7 @@ export async function handleWellKnownAndOAuth(
       response_types_supported: ['code'],
       grant_types_supported: ['authorization_code', 'refresh_token', 'client_credentials'],
       code_challenge_methods_supported: ['S256'],
-      scopes_supported: [...SUPPORTED_SCOPES],
+      scopes_supported: [...oauthCfg.supportedScopes],
       token_endpoint_auth_methods_supported: ['none', 'client_secret_post', 'client_secret_basic'],
     });
     return true;
@@ -296,7 +341,7 @@ export async function handleWellKnownAndOAuth(
       state: parsedUrl.searchParams.get('state') || '',
       codeChallenge: parsedUrl.searchParams.get('code_challenge') || '',
       codeChallengeMethod: parsedUrl.searchParams.get('code_challenge_method') || 'S256',
-      scope: parsedUrl.searchParams.get('scope') || SUPPORTED_SCOPES.join(' '),
+      scope: parsedUrl.searchParams.get('scope') || oauthCfg.supportedScopes.join(' '),
       pluginId: parsedUrl.searchParams.get('plugin_id') || '',
     });
     res.writeHead(200, {
@@ -316,7 +361,7 @@ export async function handleWellKnownAndOAuth(
     const state = String(body.state || '');
     const codeChallenge = String(body.code_challenge || '');
     const codeChallengeMethod = String(body.code_challenge_method || 'S256');
-    const scope = String(body.scope || SUPPORTED_SCOPES.join(' '));
+    const scope = String(body.scope || oauthCfg.supportedScopes.join(' '));
     const pluginId = String(body.plugin_id || '');
     const wantsJson = String(req.headers.accept || '').toLowerCase().includes('application/json');
 
@@ -347,7 +392,7 @@ export async function handleWellKnownAndOAuth(
       redirect_uri: redirectUri,
       code_challenge: codeChallenge,
       scope,
-      exp: Date.now() + AUTH_CODE_TTL_MS,
+      exp: Date.now() + oauthCfg.authCodeTtlMs,
     });
 
     let redirectTo = redirectUri;
@@ -406,18 +451,18 @@ export async function handleWellKnownAndOAuth(
         typ: 'access',
         sub: payload.sub,
         scope: payload.scope,
-        exp: Date.now() + ACCESS_TOKEN_TTL_SEC * 1000,
+        exp: Date.now() + oauthCfg.accessTokenTtlSec * 1000,
       });
       const refreshToken = signOAuthPayload(opts.masterToken, {
         typ: 'refresh',
         sub: payload.sub,
         scope: payload.scope,
-        exp: Date.now() + REFRESH_TOKEN_TTL_SEC * 1000,
+        exp: Date.now() + oauthCfg.refreshTokenTtlSec * 1000,
       });
       sendJson(res, 200, {
         access_token: accessToken,
         token_type: 'Bearer',
-        expires_in: ACCESS_TOKEN_TTL_SEC,
+        expires_in: oauthCfg.accessTokenTtlSec,
         refresh_token: refreshToken,
         scope: payload.scope,
       });
@@ -435,18 +480,18 @@ export async function handleWellKnownAndOAuth(
         typ: 'access',
         sub: payload.sub,
         scope: payload.scope,
-        exp: Date.now() + ACCESS_TOKEN_TTL_SEC * 1000,
+        exp: Date.now() + oauthCfg.accessTokenTtlSec * 1000,
       });
       const newRefreshToken = signOAuthPayload(opts.masterToken, {
         typ: 'refresh',
         sub: payload.sub,
         scope: payload.scope,
-        exp: Date.now() + REFRESH_TOKEN_TTL_SEC * 1000,
+        exp: Date.now() + oauthCfg.refreshTokenTtlSec * 1000,
       });
       sendJson(res, 200, {
         access_token: accessToken,
         token_type: 'Bearer',
-        expires_in: ACCESS_TOKEN_TTL_SEC,
+        expires_in: oauthCfg.accessTokenTtlSec,
         refresh_token: newRefreshToken,
         scope: payload.scope,
       });
@@ -477,17 +522,17 @@ export async function handleWellKnownAndOAuth(
         return true;
       }
 
-      const scope = String(body.scope || SUPPORTED_SCOPES.join(' '));
+      const scope = String(body.scope || oauthCfg.supportedScopes.join(' '));
       const accessToken = signOAuthPayload(opts.masterToken, {
         typ: 'access',
         sub: clientId,
         scope,
-        exp: Date.now() + ACCESS_TOKEN_TTL_SEC * 1000,
+        exp: Date.now() + oauthCfg.accessTokenTtlSec * 1000,
       });
       sendJson(res, 200, {
         access_token: accessToken,
         token_type: 'Bearer',
-        expires_in: ACCESS_TOKEN_TTL_SEC,
+        expires_in: oauthCfg.accessTokenTtlSec,
         scope,
       });
       return true;

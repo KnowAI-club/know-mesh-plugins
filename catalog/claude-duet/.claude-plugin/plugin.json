@@ -8,7 +8,7 @@
     "email": "plugins@knowaiclub.com",
     "url": "https://knowaiclub.com"
   },
-  "homepage": "https://mesh.knowaiclub.com/plugins/claude-duet",
+  "homepage": "https://${PAM_DOMAIN}/plugins/claude-duet",
   "repository": "https://github.com/KnowAI-club/know-mesh-plugins",
   "license": "MIT",
   "logo": "./assets/logo.svg",

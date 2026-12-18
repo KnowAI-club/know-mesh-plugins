@@ -10,6 +10,6 @@
     "Search Know-Mesh shared canonical memory for project milestones and sync them to my schedule"
   ],
   "author": "KnowAI Club",
-  "homepage": "https://mesh.knowaiclub.com/plugins/gemini-spark",
+  "homepage": "https://${PAM_DOMAIN}/plugins/gemini-spark",
   "repository": "https://github.com/KnowAI-club/know-mesh-plugins"
 }

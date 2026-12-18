@@ -3,15 +3,15 @@
     "know-mesh": {
       "transport": "streamable_http",
       "protocolVersion": "2025-03-26",
-      "url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/muse-spark/mcp",
+      "url": "https://${PAM_DOMAIN}/ingress/muse-spark/mcp",
       "headers": {
         "Authorization": "Bearer ${PAM_INGRESS_TOKEN}"
       },
       "oauth": {
-        "discoveryUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource",
-        "authorizationUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/authorize?plugin_id=muse-spark",
-        "tokenUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/token",
-        "registrationUrl": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/register",
+        "discoveryUrl": "https://${PAM_DOMAIN}/.well-known/oauth-protected-resource",
+        "authorizationUrl": "https://${PAM_DOMAIN}/ingress/oauth/authorize?plugin_id=muse-spark",
+        "tokenUrl": "https://${PAM_DOMAIN}/ingress/oauth/token",
+        "registrationUrl": "https://${PAM_DOMAIN}/ingress/oauth/register",
         "scopes": ["mcp:tools", "mcp:memory", "offline_access"]
       }
     }

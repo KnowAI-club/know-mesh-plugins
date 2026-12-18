@@ -5,10 +5,10 @@
   "description": "Connects Muse Spark (Visual Chain-of-Thought + Creative Coding) bidirectionally to Know-Mesh pure-gRPC Control Server with Streamable MCP 2025-03-26 and OAuth 2.1.",
   "logo": "./assets/logo.svg",
   "author": "KnowAI Club",
-  "homepage": "https://mesh.knowaiclub.com/plugins/muse-spark",
+  "homepage": "https://${PAM_DOMAIN}/plugins/muse-spark",
   "repository": "https://github.com/KnowAI-club/know-mesh-plugins",
-  "privacyUrl": "https://mesh.knowaiclub.com/privacy",
-  "termsUrl": "https://mesh.knowaiclub.com/terms",
+  "privacyUrl": "https://${PAM_DOMAIN}/privacy",
+  "termsUrl": "https://${PAM_DOMAIN}/terms",
   "license": "MIT",
   "settingsFile": "./settings.json",
   "skills": ["./skills/SKILL.md"]

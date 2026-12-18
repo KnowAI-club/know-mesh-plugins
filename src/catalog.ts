@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import {
   CapabilityPillar,
   ConfidentialityMask,
@@ -16,8 +17,8 @@ export type OfficialPluginId =
   | 'meta-muse'
   | 'muse-spark';
 
-export interface OfficialPluginProfile {
-  pluginId: OfficialPluginId;
+export interface PluginProfile {
+  pluginId: string;
   displayName: string;
   vendor: string;
   ingressPath: string;
@@ -26,6 +27,10 @@ export interface OfficialPluginProfile {
   sourceIntegrityCeiling: any;
   allowedNamespaces: string[];
   pillars: PluginDriverConfig['pillars'];
+}
+
+export interface OfficialPluginProfile extends PluginProfile {
+  pluginId: OfficialPluginId;
 }
 
 export const OFFICIAL_PLUGIN_CATALOG: Record<OfficialPluginId, OfficialPluginProfile> = {
@@ -197,8 +202,49 @@ export const OFFICIAL_PLUGIN_CATALOG: Record<OfficialPluginId, OfficialPluginPro
   },
 };
 
-export function createOfficialPluginDriver(
-  pluginId: OfficialPluginId,
+/**
+ * Loads the built-in 6-agent catalog merged with optional user-supplied custom plugins
+ * from PAM_PLUGINS_CONFIG (or explicit customConfigPath) so operators can add/override
+ * agents without editing TypeScript source files.
+ */
+export function loadPluginCatalog(customConfigPath?: string): Record<string, PluginProfile> {
+  const merged: Record<string, PluginProfile> = {};
+  for (const [id, profile] of Object.entries(OFFICIAL_PLUGIN_CATALOG)) {
+    merged[id] = {
+      ...profile,
+      allowedNamespaces: [...profile.allowedNamespaces],
+      pillars: profile.pillars.map((p) => ({ ...p })),
+    };
+  }
+
+  const filePath = (customConfigPath ?? process.env.PAM_PLUGINS_CONFIG ?? '').trim();
+  if (!filePath || !fs.existsSync(filePath)) return merged;
+
+  const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const list: any[] = Array.isArray(raw) ? raw : Array.isArray(raw?.plugins) ? raw.plugins : Object.values(raw || {});
+  for (const item of list) {
+    if (!item || typeof item.pluginId !== 'string' || !item.pluginId.trim()) continue;
+    const id = item.pluginId.trim();
+    const base = merged[id];
+    merged[id] = {
+      pluginId: id,
+      displayName: item.displayName || base?.displayName || id,
+      vendor: item.vendor || base?.vendor || 'Custom',
+      ingressPath: item.ingressPath || base?.ingressPath || `/ingress/${id}/mcp`,
+      supportsYield: item.supportsYield ?? base?.supportsYield ?? true,
+      maxConcurrency: Number(item.maxConcurrency ?? base?.maxConcurrency ?? 4),
+      sourceIntegrityCeiling: item.sourceIntegrityCeiling || base?.sourceIntegrityCeiling || IntegrityLevel.AGENT_INFERRED,
+      allowedNamespaces: Array.isArray(item.allowedNamespaces)
+        ? item.allowedNamespaces
+        : base?.allowedNamespaces ?? ['global', 'project:*'],
+      pillars: Array.isArray(item.pillars) ? item.pillars : base?.pillars ?? [],
+    };
+  }
+  return merged;
+}
+
+export function createPluginDriver(
+  profile: PluginProfile,
   opts: {
     serverAddress: string;
     authToken?: string;
@@ -207,7 +253,6 @@ export function createOfficialPluginDriver(
     maxConcurrency?: number;
   },
 ): PamPluginDriver {
-  const profile = OFFICIAL_PLUGIN_CATALOG[pluginId];
   return new PamPluginDriver({
     pluginId: profile.pluginId,
     serverAddress: opts.serverAddress,
@@ -219,4 +264,18 @@ export function createOfficialPluginDriver(
     pillars: profile.pillars,
     allowedNamespaces: profile.allowedNamespaces,
   });
+}
+
+export function createOfficialPluginDriver(
+  pluginId: OfficialPluginId,
+  opts: {
+    serverAddress: string;
+    authToken?: string;
+    supportsLocalCas?: boolean;
+    supportsYield?: boolean;
+    maxConcurrency?: number;
+  },
+): PamPluginDriver {
+  const profile = OFFICIAL_PLUGIN_CATALOG[pluginId];
+  return createPluginDriver(profile, opts);
 }

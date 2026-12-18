@@ -5,33 +5,33 @@
   "version": "1.0.0",
   "description": "Connects ChatGPT & OpenAI Dots (24/7 Cloud VM) bidirectionally to Know-Mesh pure-gRPC Control Server with Streamable MCP 2025-03-26 and OAuth 2.1.",
   "logo": "./assets/logo.svg",
-  "privacy_policy_url": "https://mesh.knowaiclub.com/privacy",
-  "terms_of_service_url": "https://mesh.knowaiclub.com/terms",
-  "homepage_url": "https://mesh.knowaiclub.com/plugins/chatgpt-dots",
+  "privacy_policy_url": "https://${PAM_DOMAIN}/privacy",
+  "terms_of_service_url": "https://${PAM_DOMAIN}/terms",
+  "homepage_url": "https://${PAM_DOMAIN}/plugins/chatgpt-dots",
   "support_email": "plugins@knowaiclub.com",
   "com.openai": {
     "connector_type": "mcp_streamable_http",
     "protocol_version": "2025-03-26",
-    "mcp_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/chatgpt-dots/mcp",
+    "mcp_url": "https://${PAM_DOMAIN}/ingress/chatgpt-dots/mcp",
     "oauth": {
-      "discovery_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource",
-      "authorization_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/authorize?plugin_id=chatgpt-dots",
-      "token_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/token",
-      "registration_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/register",
+      "discovery_url": "https://${PAM_DOMAIN}/.well-known/oauth-protected-resource",
+      "authorization_url": "https://${PAM_DOMAIN}/ingress/oauth/authorize?plugin_id=chatgpt-dots",
+      "token_url": "https://${PAM_DOMAIN}/ingress/oauth/token",
+      "registration_url": "https://${PAM_DOMAIN}/ingress/oauth/register",
       "pkce_required": true,
       "scopes": ["mcp:tools", "mcp:memory", "offline_access"]
     },
-    "privacy_url": "https://mesh.knowaiclub.com/privacy",
-    "terms_url": "https://mesh.knowaiclub.com/terms",
+    "privacy_url": "https://${PAM_DOMAIN}/privacy",
+    "terms_url": "https://${PAM_DOMAIN}/terms",
     "categories": ["productivity", "developer-tools", "research"]
   },
   "connector": {
     "type": "mcp_streamable_http",
-    "endpoint": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/chatgpt-dots/mcp",
+    "endpoint": "https://${PAM_DOMAIN}/ingress/chatgpt-dots/mcp",
     "auth": {
       "type": "oauth2",
-      "authorization_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/authorize?plugin_id=chatgpt-dots",
-      "token_url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/oauth/token",
+      "authorization_url": "https://${PAM_DOMAIN}/ingress/oauth/authorize?plugin_id=chatgpt-dots",
+      "token_url": "https://${PAM_DOMAIN}/ingress/oauth/token",
       "fallback_bearer_env": "PAM_INGRESS_TOKEN"
     }
   },

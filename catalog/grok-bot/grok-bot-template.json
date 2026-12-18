@@ -9,8 +9,8 @@
     {
       "id": "know-mesh",
       "transport": "streamable_http",
-      "url": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/ingress/grok-bot/mcp",
-      "oauth_discovery": "https://${PAM_DOMAIN:-mesh.knowaiclub.com}/.well-known/oauth-protected-resource"
+      "url": "https://${PAM_DOMAIN}/ingress/grok-bot/mcp",
+      "oauth_discovery": "https://${PAM_DOMAIN}/.well-known/oauth-protected-resource"
     }
   ],
   "wake_webhook": {
