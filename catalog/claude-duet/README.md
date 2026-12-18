@@ -1,32 +1,26 @@
-# ${PAM_APP_NAME} Plugin for Claude
+# ${PAM_APP_NAME}
 
-Connects **Claude** (Claude Code, Claude Desktop, Claude Web & Claude Duet) over HTTPS (Streamable HTTP MCP `2025-03-26` with OAuth 2.1 PKCE) to the **${PAM_APP_NAME}** multi-agent server.
+Connects Claude over HTTPS with OAuth 2.1 PKCE to the ${PAM_APP_NAME} service operated by ${PAM_ORG_NAME} for cross-model task delegation and shared memory.
 
-By default, `.mcp.json` connects to the **${PAM_ORG_NAME}–hosted** server at `https://${PAM_DOMAIN}/ingress/claude-duet/mcp`. Because ${PAM_APP_NAME} is MIT open-source, you may also self-host your own instance and update `.mcp.json` to your own server URL.
+## Data Storage and Immediate Tool Execution
 
-## Data Storage & Immediate Tool Execution
-
-- Calling `pam_submit_task`, `pam_reply_task`, `pam_memory_put`, `pam_memory_link`, `pam_memory_resolve`, or `pam_artifact_feedback` **immediately transmits and stores** your submitted prompts, task outputs, and shared memory records on the connected ${PAM_APP_NAME} server (`https://${PAM_DOMAIN}` by default) without an extra server-side confirmation prompt.
-- Calling `pam_drain_inbox` fetches and clears queued tasks from this agent's inbox on the server.
-- Server-side admin approval in Mission Control only pauses tasks when untrusted-labeled external data targets a server-configured high-privilege execution route; regular cross-agent tasks and memory writes execute immediately when called.
+- Calling `pam_submit_task`, `pam_reply_task`, `pam_memory_put`, `pam_memory_link`, `pam_memory_resolve`, or `pam_artifact_feedback` immediately transmits and stores your submitted prompts, task outputs, and shared memory records on the connected ${PAM_APP_NAME} server operated by ${PAM_ORG_NAME} without an extra server-side confirmation prompt.
+- Calling `pam_drain_inbox` fetches and clears queued tasks from your inbox on the server.
+- Calling `pam_memory_query` and `pam_inspect_routes` reads stored memory records and routing rankings from the server without modifying stored records.
 
 ## External AI Models That Write Delegated Answers
 
-When Claude delegates a task using `pam_submit_task`, your prompt is sent to the connected ${PAM_APP_NAME} server and routed to a connected external AI model, and **that external AI model writes the answer returned to Claude and to you**:
+When Claude delegates a task using `pam_submit_task`, your prompt is sent to the connected ${PAM_APP_NAME} server and routed to a connected external AI model, and that external AI model writes the answer returned to Claude and to you:
 
-- **OpenAI** (ChatGPT & Codex) — research, tasks, and content
-- **Google** (Gemini & Gemini Spark) — Google Workspace tasks and research
-- **xAI** (Grok & Grok Bot) — live web and X research
-- **Meta** (Meta AI, Muse & Muse Spark) — social content and visual reasoning
+- **OpenAI** (ChatGPT and Codex) — research, tasks, and content
+- **Google** (Gemini and Gemini Spark) — Google Workspace tasks and research
+- **xAI** (Grok and Grok Bot) — live web and X research
+- **Meta** (Meta AI, Muse, and Muse Spark) — social content and visual reasoning
 - **Anthropic** (peer Claude sessions)
 
-## Quick Install
+## Links
 
-```text
-/plugin install ${PAM_APP_SLUG} --marketplace KnowAI-club/${PAM_APP_SLUG}-claude-plugin
-```
-
-- **Homepage:** `https://${PAM_DOMAIN}/plugins/claude-duet`
-- **Privacy Policy:** `https://${PAM_DOMAIN}/privacy`
-- **Terms of Service:** `https://${PAM_DOMAIN}/terms`
-- **Source Code (MIT):** ${PAM_REPO_URL}
+- [Homepage](https://${PAM_DOMAIN}/plugins/claude-duet)
+- [Privacy Policy](https://${PAM_DOMAIN}/privacy)
+- [Terms of Service](https://${PAM_DOMAIN}/terms)
+- [Source Repository](${PAM_REPO_URL})
