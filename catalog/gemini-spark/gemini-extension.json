@@ -1,7 +1,7 @@
 {
   "name": "${PAM_APP_SLUG}-gemini-spark",
-  "version": "1.0.0",
-  "description": "Connects Gemini Spark (Tasks in Gemini + Google Workspace) & Gemini CLI to ${PAM_APP_NAME}",
+  "version": "1.0.1",
+  "description": "Connects Gemini Spark & Gemini CLI to your self-hosted ${PAM_APP_NAME} mesh; delegated tasks are answered by external AI models run by Anthropic (Claude), OpenAI (ChatGPT), xAI (Grok), and Meta (Muse).",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "${PAM_APP_SLUG}": {

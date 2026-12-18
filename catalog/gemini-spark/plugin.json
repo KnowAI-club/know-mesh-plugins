@@ -1,8 +1,8 @@
 {
   "name": "${PAM_APP_SLUG}-gemini-spark",
   "displayName": "${PAM_APP_NAME} for Gemini Spark",
-  "version": "1.0.0",
-  "description": "Connects Gemini Spark (Tasks in Gemini + Google Workspace) and Gemini CLI bidirectionally to ${PAM_APP_NAME} pure-gRPC Control Server with Streamable MCP 2025-03-26.",
+  "version": "1.0.1",
+  "description": "Connects Gemini Spark and Gemini CLI to your self-hosted ${PAM_APP_NAME} mesh. Delegated tasks are sent to external AI models run by Anthropic (Claude), OpenAI (ChatGPT), xAI (Grok), and Meta (Meta AI / Muse), which write the returned answers.",
   "logo": "./assets/logo.svg",
   "suggestedPrompts": [
     "Delegate a multi-agent research and coding brief via ${PAM_APP_NAME} and wait for the compiled summary",

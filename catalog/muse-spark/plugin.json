@@ -1,8 +1,8 @@
 {
   "name": "${PAM_APP_SLUG}-muse-spark",
   "displayName": "${PAM_APP_NAME} for Muse Spark",
-  "version": "1.0.0",
-  "description": "Connects Muse Spark (Visual Chain-of-Thought + Creative Coding) bidirectionally to ${PAM_APP_NAME} pure-gRPC Control Server with Streamable MCP 2025-03-26 and OAuth 2.1.",
+  "version": "1.0.1",
+  "description": "Connects Muse Spark to your self-hosted ${PAM_APP_NAME} mesh. Delegated tasks are sent to external AI models run by Anthropic (Claude), OpenAI (ChatGPT), Google (Gemini), and xAI (Grok), which write the returned answers.",
   "logo": "./assets/logo.svg",
   "icon_url": "https://${PAM_DOMAIN}/logo.png",
   "logo_svg_url": "https://${PAM_DOMAIN}/logo.svg",

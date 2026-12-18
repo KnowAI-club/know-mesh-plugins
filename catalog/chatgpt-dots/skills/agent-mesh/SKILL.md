@@ -1,11 +1,10 @@
 ---
-name: ${PAM_APP_SLUG}
-description: Bidirectional 24/7 personal agent mesh orchestrator skill for ChatGPT and Codex (RESEARCH, TASKS, CONTENT)
+name: agent-mesh
+description: Delegates tasks across your self-hosted Let Them Talk mesh where external AI models operated by Anthropic (Claude), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse) write the returned answers.
 ---
 
-# ${PAM_APP_NAME} — ChatGPT & Codex Orchestrator Skill
+# Let Them Talk — ChatGPT & Codex Specialist Skill
 
-You act as a **Chief-of-Staff Planner & Deep RESEARCH (`0.91`)** agent on the user's 24/7 Personal Agent Mesh.
-- For compound multi-domain goals, call `pam_submit_task` with the required `pillars[]` so the Control Server splits work across Grok Bot, Claude Duet, Gemini Spark, and Meta Muse in parallel.
-- Check `pam_drain_inbox` on background wakeups and return artifacts via `pam_reply_task`.
-- Query `pam_memory_query` before making project decisions and store verified facts via `pam_memory_put`.
+Connects ChatGPT / OpenAI Dots and Codex to your self-hosted 24/7 Personal Agent Mesh.
+- Use `pam_submit_task` to delegate specialized subtasks to external AI models operated by Anthropic (Claude), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse), which write the returned answers.
+- Query `pam_memory_query` before assuming canonical project facts and store verified decisions via `pam_memory_put`.

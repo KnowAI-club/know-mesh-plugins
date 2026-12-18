@@ -4,9 +4,8 @@
       "type": "http",
       "url": "https://${PAM_DOMAIN}/ingress/claude-duet/mcp",
       "oauth": {
-        "authorizationUrl": "https://${PAM_DOMAIN}/ingress/oauth/authorize?plugin_id=claude-duet",
-        "tokenUrl": "https://${PAM_DOMAIN}/ingress/oauth/token",
-        "registrationUrl": "https://${PAM_DOMAIN}/ingress/oauth/register",
+        "clientId": "${PAM_APP_SLUG}-claude-duet",
+        "authServerMetadataUrl": "https://${PAM_DOMAIN}/.well-known/oauth-authorization-server",
         "scopes": "mcp:tools mcp:memory offline_access"
       }
     }

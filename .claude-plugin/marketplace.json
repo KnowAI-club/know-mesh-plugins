@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "Official ${PAM_APP_NAME} 24/7 bidirectional pure-gRPC & Streamable MCP personal agent plugin marketplace",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "plugins": [
     {
       "name": "${PAM_APP_SLUG}",
       "source": "./catalog/claude-duet",
-      "description": "Connects Claude bidirectionally to your 24/7 self-hosted ${PAM_APP_NAME} pure-gRPC Personal Agent Mesh with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
-      "version": "1.0.0",
+      "description": "Connects Claude to your self-hosted ${PAM_APP_NAME} mesh. Delegated tasks are sent to external AI models run by OpenAI (ChatGPT), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse), which write the returned answers.",
+      "version": "1.0.1",
       "category": "productivity",
       "keywords": ["${PAM_APP_SLUG}", "mcp", "multi-agent", "grpc", "memory", "orchestration"],
       "homepage": "https://${PAM_DOMAIN}/plugins/claude-duet",

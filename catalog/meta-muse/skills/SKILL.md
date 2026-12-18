@@ -1,6 +1,6 @@
 ---
 name: ${PAM_APP_SLUG}-meta-muse
-description: Bidirectional 24/7 creator & social packaging skill for Meta Muse (CONTENT, INSTAGRAM_REELS, WHATSAPP, THREADS)
+description: Bidirectional 24/7 creator & social packaging skill for Meta Muse; delegated tasks are answered by external AI models operated by Anthropic (Claude), OpenAI (ChatGPT), Google (Gemini), and xAI (Grok).
 ---
 
 # Meta Muse — ${PAM_APP_NAME} Specialist Skill

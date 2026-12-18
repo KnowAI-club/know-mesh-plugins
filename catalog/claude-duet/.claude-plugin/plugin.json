@@ -1,7 +1,7 @@
 {
   "name": "${PAM_APP_SLUG}",
-  "version": "1.0.0",
-  "description": "Connects Claude bidirectionally to your 24/7 self-hosted ${PAM_APP_NAME} pure-gRPC Personal Agent Mesh with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
+  "version": "1.0.1",
+  "description": "Connects Claude to your self-hosted ${PAM_APP_NAME} mesh. Delegated tasks are sent to external AI models run by OpenAI (ChatGPT), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse), which write the returned answers.",
   "author": {
     "name": "${PAM_ORG_NAME}",
     "email": "${PAM_SUPPORT_EMAIL}",
@@ -13,6 +13,5 @@
   "license": "MIT",
   "keywords": ["${PAM_APP_SLUG}", "mcp", "multi-agent", "grpc", "memory", "orchestration"],
   "mcpServers": "./.mcp.json",
-  "skills": ["./skills/"],
-  "hooks": "./hooks/hooks.json"
+  "skills": ["./skills/"]
 }

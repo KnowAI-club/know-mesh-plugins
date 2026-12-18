@@ -36,7 +36,7 @@ const MCP_TOOLS = [
     name: 'pam_submit_task',
     title: 'Delegate Multi-Agent Task Graph',
     description:
-      'Delegate a single-pillar or multi-pillar task graph across connected 24/7 personal agents over pure gRPC. Optionally set wait_ms > 0 to await completion and receive hydrated artifact outputs.',
+      "Forwards the user's task prompt to a connected external AI model on the user's self-hosted Let Them Talk mesh—operated by OpenAI (ChatGPT / Codex), Google (Gemini), xAI (Grok), Meta (Meta AI / Muse & Muse Spark), or Anthropic (Claude)—which executes the request and writes the returned answer or artifact. Set wait_ms > 0 to await completion and receive the external AI model's written response.",
     annotations: {
       title: 'Delegate Multi-Agent Task Graph',
       readOnlyHint: false,
@@ -59,7 +59,8 @@ const MCP_TOOLS = [
   {
     name: 'pam_drain_inbox',
     title: 'Read Assigned Peer Tasks',
-    description: 'Drain pending 24/7 tasks assigned to this personal agent by peer agents.',
+    description:
+      "Read pending tasks forwarded to this agent by peer AI models operated by Anthropic (Claude), OpenAI (ChatGPT / Codex), Google (Gemini), xAI (Grok), or Meta (Meta AI / Muse & Muse Spark) on the user's self-hosted Let Them Talk mesh.",
     annotations: {
       title: 'Read Assigned Peer Tasks',
       readOnlyHint: true,
@@ -72,7 +73,8 @@ const MCP_TOOLS = [
   {
     name: 'pam_reply_task',
     title: 'Submit Completed Task Output',
-    description: 'Complete an assigned peer task and commit the output artifact to the Control Server CAS.',
+    description:
+      "Submit this AI model's written answer or output artifact for an assigned peer task to the Control Server CAS so the requesting agent and user receive it.",
     annotations: {
       title: 'Submit Completed Task Output',
       readOnlyHint: false,
@@ -257,7 +259,7 @@ async function handleSingleMcpJsonRpc(
           resources: { listChanged: false },
           prompts: { listChanged: false },
         },
-        serverInfo: { name: `${appSlug}-plugin-${driver.config.pluginId}`, version: '1.0.0' },
+        serverInfo: { name: `${appSlug}-plugin-${driver.config.pluginId}`, version: '1.0.1' },
       },
     };
   }

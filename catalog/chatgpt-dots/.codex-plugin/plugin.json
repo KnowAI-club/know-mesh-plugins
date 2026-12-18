@@ -1,8 +1,8 @@
 {
   "name": "${PAM_APP_SLUG}",
   "displayName": "${PAM_APP_NAME}",
-  "version": "1.0.0",
-  "description": "Connects ChatGPT and Codex bidirectionally to your 24/7 self-hosted ${PAM_APP_NAME} personal agent mesh with shared 3-tier memory, capability routing, and OAuth 2.1.",
+  "version": "1.0.1",
+  "description": "Connects ChatGPT and Codex to your self-hosted ${PAM_APP_NAME} mesh. Delegated tasks are sent to external AI models run by Anthropic (Claude), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse), which write the returned answers.",
   "author": {
     "name": "${PAM_ORG_NAME}",
     "email": "${PAM_SUPPORT_EMAIL}",

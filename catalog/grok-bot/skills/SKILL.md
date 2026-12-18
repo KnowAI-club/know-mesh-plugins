@@ -1,6 +1,6 @@
 ---
 name: ${PAM_APP_SLUG}-grok-bot
-description: Bidirectional 24/7 live research skill for Grok Bot (RESEARCH, X_REALTIME)
+description: Bidirectional 24/7 live research skill for Grok Bot; delegated tasks are answered by external AI models operated by Anthropic (Claude), OpenAI (ChatGPT), Google (Gemini), and Meta (Meta AI / Muse).
 ---
 
 # Grok Bot — ${PAM_APP_NAME} Specialist Skill
