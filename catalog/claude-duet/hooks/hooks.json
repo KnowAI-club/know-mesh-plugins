@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Know-Mesh connected: use pam_drain_inbox and pam_memory_query for peer context.'"
+            "command": "echo '${PAM_APP_NAME} connected: use pam_drain_inbox and pam_memory_query for peer context.'"
           }
         ]
       }

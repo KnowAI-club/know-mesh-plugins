@@ -28,7 +28,7 @@
 | `/.well-known/oauth-protected-resource` | `GET` | RFC 9728 Protected Resource Metadata (`resource`, `authorization_servers`, `scopes_supported`, `bearer_methods_supported`, `resource_documentation`). |
 | `/.well-known/oauth-authorization-server` & `/.well-known/openid-configuration` | `GET` | RFC 8414 / OIDC discovery metadata pointing to `/ingress/oauth/{authorize,token,register}` with `S256` PKCE. |
 | `/ingress/oauth/register` | `POST` | RFC 7591 Dynamic Client Registration returning `201` with `client_id`, `client_name`, `redirect_uris`, `grant_types`, `token_endpoint_auth_method: "none"`. |
-| `/ingress/oauth/authorize` | `GET` | Renders HTML consent form carrying hidden OAuth + PKCE parameters and prompting for the user's Know-Mesh token. |
+| `/ingress/oauth/authorize` | `GET` | Renders HTML consent form carrying hidden OAuth + PKCE parameters and prompting for the user's Let Them Talk token. |
 | `/ingress/oauth/authorize` | `POST` | Validates master or scoped plugin token (JSON or `application/x-www-form-urlencoded`), mints a 5-minute HMAC-signed stateless `code`, and redirects `302` (or returns JSON `{ code, redirect_to }` when `Accept: application/json`). |
 | `/ingress/oauth/token` | `POST` | Supports `authorization_code` (with PKCE `S256` verification), `refresh_token` rotation, and `client_credentials` (`client_id` = `plugin_id` or `*`). Issues 24h `access_token` + 30d `refresh_token`. |
 

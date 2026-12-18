@@ -1,4 +1,4 @@
-# Plugin Spec: Know-Mesh for ChatGPT Dots (`chatgpt-dots`)
+# Plugin Spec: Let Them Talk for ChatGPT Dots (`chatgpt-dots`)
 
 - **Vendor:** OpenAI (ChatGPT & OpenAI Dots 24/7 Cloud VM)
 - **Plugin Directory:** `packages/plugins/catalog/chatgpt-dots/`
@@ -10,7 +10,7 @@
 - `plugin.json` — OpenAI Marketplace connector manifest with `com.openai` metadata, OAuth 2.1 PKCE URLs, privacy/terms URLs, and Streamable MCP `2025-03-26` endpoint
 - `assets/logo.svg` — 128×128 square SVG mark (~10% margin)
 - `driver.ts` — Standalone out-of-process gRPC worker (`PAM_SERVER_ADDR`, `PAM_SHARED_SECRET`, graceful `SIGTERM`/`SIGINT`)
-- `skills/SKILL.md` — Agent skill instructions for Know-Mesh delegation & memory tools
+- `skills/SKILL.md` — Agent skill instructions for Let Them Talk delegation & memory tools
 
 ## 2. Capability Profile & DIFC Governance
 | Pillar | Prior Weight | Features | Max Sink Effect | Allowed Egress Confidentiality |

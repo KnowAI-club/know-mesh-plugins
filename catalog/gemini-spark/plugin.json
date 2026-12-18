@@ -1,15 +1,15 @@
 {
-  "name": "know-mesh-gemini-spark",
-  "displayName": "Know-Mesh for Gemini Spark",
+  "name": "${PAM_APP_SLUG}-gemini-spark",
+  "displayName": "${PAM_APP_NAME} for Gemini Spark",
   "version": "1.0.0",
-  "description": "Connects Gemini Spark (Tasks in Gemini + Google Workspace) and Gemini CLI bidirectionally to Know-Mesh pure-gRPC Control Server with Streamable MCP 2025-03-26.",
+  "description": "Connects Gemini Spark (Tasks in Gemini + Google Workspace) and Gemini CLI bidirectionally to ${PAM_APP_NAME} pure-gRPC Control Server with Streamable MCP 2025-03-26.",
   "logo": "./assets/logo.svg",
   "suggestedPrompts": [
-    "Delegate a multi-agent research and coding brief via Know-Mesh and wait for the compiled summary",
-    "Check my Know-Mesh inbox for pending Google Workspace tasks from peer agents",
-    "Search Know-Mesh shared canonical memory for project milestones and sync them to my schedule"
+    "Delegate a multi-agent research and coding brief via ${PAM_APP_NAME} and wait for the compiled summary",
+    "Check my ${PAM_APP_NAME} inbox for pending Google Workspace tasks from peer agents",
+    "Search ${PAM_APP_NAME} shared canonical memory for project milestones and sync them to my schedule"
   ],
-  "author": "KnowAI Club",
+  "author": "${PAM_ORG_NAME}",
   "homepage": "https://${PAM_DOMAIN}/plugins/gemini-spark",
-  "repository": "https://github.com/KnowAI-club/know-mesh-plugins"
+  "repository": "${PAM_REPO_URL}-plugins"
 }

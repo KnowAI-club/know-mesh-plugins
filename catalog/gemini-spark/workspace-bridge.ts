@@ -1,5 +1,5 @@
 import type { PamPluginDriver } from '../../src/driver-sdk.ts';
-import { IntegrityLevel, MemoryTier } from '@know-mesh/proto';
+import { IntegrityLevel, MemoryTier } from '@let-them-talk/proto';
 
 export interface WorkspaceEventSummary {
   eventId: string;

@@ -1,10 +1,14 @@
 import crypto from 'node:crypto';
 import type http from 'node:http';
+import { resolveDefaultBranding } from '@let-them-talk/proto';
 
 export interface OAuthHandlerOptions {
   publicBaseUrl: string;
   masterToken: string;
   pluginIds: string[];
+  appName?: string;
+  appSlug?: string;
+  tokenPrefix?: string;
 }
 
 interface SignedOAuthPayload {
@@ -56,10 +60,11 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function signOAuthPayload(masterToken: string, payload: SignedOAuthPayload): string {
+function signOAuthPayload(masterToken: string, payload: SignedOAuthPayload, tokenPrefix?: string): string {
+  const pfx = (tokenPrefix || resolveDefaultBranding().token_prefix || 'ltt').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'ltt';
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto.createHmac('sha256', masterToken).update(`oauth:${encoded}`).digest('base64url');
-  return `kmo_${encoded}.${sig}`;
+  return `${pfx}o_${encoded}.${sig}`;
 }
 
 function verifyOAuthPayload(
@@ -67,8 +72,9 @@ function verifyOAuthPayload(
   masterToken: string,
   expectedTyp: SignedOAuthPayload['typ'],
 ): SignedOAuthPayload | null {
-  if (!token.startsWith('kmo_')) return null;
-  const body = token.slice(4);
+  const prefixMatch = /^[a-z0-9]{2,12}o_/.exec(token || '');
+  if (!prefixMatch) return null;
+  const body = token.slice(prefixMatch[0].length);
   const dotIdx = body.indexOf('.');
   if (dotIdx <= 0) return null;
   const encoded = body.slice(0, dotIdx);
@@ -117,27 +123,36 @@ export function resolvePublicBaseUrl(req?: http.IncomingMessage, configuredBaseU
 /**
  * Deterministically derives a per-agent scoped ingress bearer token from the master token.
  */
-export function derivePluginIngressToken(masterToken: string, pluginId: string): string {
+export function derivePluginIngressToken(masterToken: string, pluginId: string, tokenPrefix?: string): string {
+  const pfx = (tokenPrefix || resolveDefaultBranding().token_prefix || 'ltt').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'ltt';
   const digest = crypto
     .createHmac('sha256', masterToken)
     .update(`ingress:${pluginId}`)
     .digest('hex')
     .slice(0, 40);
-  return `km_${pluginId.replace(/-/g, '')}_${digest}`;
+  return `${pfx}_${pluginId.replace(/-/g, '')}_${digest}`;
 }
 
 /**
  * Constant-time verification accepting:
  * (a) masterToken
- * (b) per-agent derived token derivePluginIngressToken(masterToken, pluginId)
+ * (b) per-agent derived token with active tokenPrefix (or legacy 'km' prefix)
  * (c) valid HMAC-signed OAuth access token whose sub is pluginId or '*' and exp > Date.now()
  */
-export function verifyPluginOrMasterToken(provided: string, masterToken: string, pluginId: string): boolean {
+export function verifyPluginOrMasterToken(
+  provided: string,
+  masterToken: string,
+  pluginId: string,
+  tokenPrefix?: string,
+): boolean {
   if (!provided || !masterToken) return false;
   if (timingSafeEqualStr(provided, masterToken)) return true;
 
-  const scoped = derivePluginIngressToken(masterToken, pluginId);
+  const scoped = derivePluginIngressToken(masterToken, pluginId, tokenPrefix);
   if (timingSafeEqualStr(provided, scoped)) return true;
+
+  const legacyScoped = derivePluginIngressToken(masterToken, pluginId, 'km');
+  if (timingSafeEqualStr(provided, legacyScoped)) return true;
 
   const oauth = verifyOAuthPayload(provided, masterToken, 'access');
   if (oauth && (oauth.sub === pluginId || oauth.sub === '*')) {
@@ -184,20 +199,22 @@ function resolveTokenSubject(
   masterToken: string,
   requestedPluginId: string,
   pluginIds: string[],
+  tokenPrefix?: string,
 ): string | null {
   if (!providedToken) return null;
   if (timingSafeEqualStr(providedToken, masterToken)) {
     if (requestedPluginId && pluginIds.includes(requestedPluginId)) return requestedPluginId;
     return '*';
   }
+  const matchesPlugin = (pid: string): boolean =>
+    timingSafeEqualStr(providedToken, derivePluginIngressToken(masterToken, pid, tokenPrefix)) ||
+    timingSafeEqualStr(providedToken, derivePluginIngressToken(masterToken, pid, 'km'));
+
   if (requestedPluginId && pluginIds.includes(requestedPluginId)) {
-    if (timingSafeEqualStr(providedToken, derivePluginIngressToken(masterToken, requestedPluginId))) {
-      return requestedPluginId;
-    }
-    return null;
+    return matchesPlugin(requestedPluginId) ? requestedPluginId : null;
   }
   for (const pid of pluginIds) {
-    if (timingSafeEqualStr(providedToken, derivePluginIngressToken(masterToken, pid))) {
+    if (matchesPlugin(pid)) {
       return pid;
     }
   }
@@ -205,6 +222,8 @@ function resolveTokenSubject(
 }
 
 function renderConsentHtml(params: {
+  appName: string;
+  tokenPrefix: string;
   clientId: string;
   redirectUri: string;
   state: string;
@@ -222,7 +241,7 @@ function renderConsentHtml(params: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Authorize Know-Mesh Agent Access</title>
+  <title>Authorize ${escapeHtml(params.appName)} Agent Access</title>
   <style>
     body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#e5e7eb;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px}
     .card{background:#121a30;border:1px solid #263354;border-radius:14px;max-width:420px;width:100%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
@@ -237,8 +256,8 @@ function renderConsentHtml(params: {
 </head>
 <body>
   <div class="card">
-    <h1>Know-Mesh OAuth 2.1 Authorization</h1>
-    <p>Enter your Know-Mesh master token or scoped agent token to authorize this MCP client.</p>
+    <h1>${escapeHtml(params.appName)} OAuth 2.1 Authorization</h1>
+    <p>Enter your ${escapeHtml(params.appName)} master token or scoped agent token to authorize this MCP client.</p>
     <div class="meta">
       <div><strong>Client:</strong> ${escapeHtml(params.clientId || 'mcp-client')}</div>
       <div><strong>Agent Scope:</strong> ${escapeHtml(params.pluginId || '*')}</div>
@@ -253,8 +272,8 @@ function renderConsentHtml(params: {
       <input type="hidden" name="code_challenge_method" value="${escapeHtml(params.codeChallengeMethod)}" />
       <input type="hidden" name="scope" value="${escapeHtml(params.scope)}" />
       <input type="hidden" name="plugin_id" value="${escapeHtml(params.pluginId)}" />
-      <label for="token">Know-Mesh Token</label>
-      <input id="token" name="token" type="password" autocomplete="off" required placeholder="km_... or master token" />
+      <label for="token">${escapeHtml(params.appName)} Token</label>
+      <input id="token" name="token" type="password" autocomplete="off" required placeholder="${escapeHtml(params.tokenPrefix)}_... or master token" />
       <button type="submit">Approve &amp; Connect</button>
     </form>
   </div>
@@ -277,6 +296,9 @@ export async function handleWellKnownAndOAuth(
   const pathname = parsedUrl.pathname;
   const method = (req.method || 'GET').toUpperCase();
   const oauthCfg = getOAuthConfig();
+  const branding = resolveDefaultBranding();
+  const appName = opts.appName || branding.app_name;
+  const tokenPrefix = opts.tokenPrefix || branding.token_prefix;
 
   // 1. RFC 9728 OAuth 2.0 Protected Resource Metadata
   if (
@@ -316,14 +338,14 @@ export async function handleWellKnownAndOAuth(
   // 3. RFC 7591 Dynamic Client Registration
   if (method === 'POST' && pathname === '/ingress/oauth/register') {
     const body = await readBodyParams(req);
-    const clientId = `km_client_${crypto.randomBytes(12).toString('hex')}`;
+    const clientId = `${tokenPrefix}_client_${crypto.randomBytes(12).toString('hex')}`;
     const redirectUris = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
     const grantTypes = Array.isArray(body.grant_types)
       ? body.grant_types
       : ['authorization_code', 'refresh_token'];
     sendJson(res, 201, {
       client_id: clientId,
-      client_name: typeof body.client_name === 'string' && body.client_name ? body.client_name : 'Know-Mesh MCP Client',
+      client_name: typeof body.client_name === 'string' && body.client_name ? body.client_name : `${appName} MCP Client`,
       redirect_uris: redirectUris,
       grant_types: grantTypes,
       response_types: ['code'],
@@ -336,6 +358,8 @@ export async function handleWellKnownAndOAuth(
   // 4. OAuth 2.1 Authorization Endpoint (GET consent form)
   if (method === 'GET' && pathname === '/ingress/oauth/authorize') {
     const html = renderConsentHtml({
+      appName,
+      tokenPrefix,
       clientId: parsedUrl.searchParams.get('client_id') || '',
       redirectUri: parsedUrl.searchParams.get('redirect_uri') || '',
       state: parsedUrl.searchParams.get('state') || '',
@@ -365,12 +389,14 @@ export async function handleWellKnownAndOAuth(
     const pluginId = String(body.plugin_id || '');
     const wantsJson = String(req.headers.accept || '').toLowerCase().includes('application/json');
 
-    const sub = resolveTokenSubject(token, opts.masterToken, pluginId, opts.pluginIds);
+    const sub = resolveTokenSubject(token, opts.masterToken, pluginId, opts.pluginIds, tokenPrefix);
     if (!sub) {
       if (wantsJson) {
-        sendJson(res, 401, { error: 'access_denied', error_description: 'Invalid Know-Mesh token' });
+        sendJson(res, 401, { error: 'access_denied', error_description: `Invalid ${appName} token` });
       } else {
         const html = renderConsentHtml({
+          appName,
+          tokenPrefix,
           clientId,
           redirectUri,
           state,
@@ -378,7 +404,7 @@ export async function handleWellKnownAndOAuth(
           codeChallengeMethod,
           scope,
           pluginId,
-          error: 'Invalid Know-Mesh token. Please verify your master or per-agent token.',
+          error: `Invalid ${appName} token. Please verify your master or per-agent token.`,
         });
         res.writeHead(401, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
         res.end(html);
@@ -393,7 +419,7 @@ export async function handleWellKnownAndOAuth(
       code_challenge: codeChallenge,
       scope,
       exp: Date.now() + oauthCfg.authCodeTtlMs,
-    });
+    }, tokenPrefix);
 
     let redirectTo = redirectUri;
     if (redirectUri) {
@@ -452,13 +478,13 @@ export async function handleWellKnownAndOAuth(
         sub: payload.sub,
         scope: payload.scope,
         exp: Date.now() + oauthCfg.accessTokenTtlSec * 1000,
-      });
+      }, tokenPrefix);
       const refreshToken = signOAuthPayload(opts.masterToken, {
         typ: 'refresh',
         sub: payload.sub,
         scope: payload.scope,
         exp: Date.now() + oauthCfg.refreshTokenTtlSec * 1000,
-      });
+      }, tokenPrefix);
       sendJson(res, 200, {
         access_token: accessToken,
         token_type: 'Bearer',
@@ -481,13 +507,13 @@ export async function handleWellKnownAndOAuth(
         sub: payload.sub,
         scope: payload.scope,
         exp: Date.now() + oauthCfg.accessTokenTtlSec * 1000,
-      });
+      }, tokenPrefix);
       const newRefreshToken = signOAuthPayload(opts.masterToken, {
         typ: 'refresh',
         sub: payload.sub,
         scope: payload.scope,
         exp: Date.now() + oauthCfg.refreshTokenTtlSec * 1000,
-      });
+      }, tokenPrefix);
       sendJson(res, 200, {
         access_token: accessToken,
         token_type: 'Bearer',
@@ -515,7 +541,9 @@ export async function handleWellKnownAndOAuth(
       const validSecret =
         validClient &&
         (timingSafeEqualStr(clientSecret, opts.masterToken) ||
-          (clientId !== '*' && timingSafeEqualStr(clientSecret, derivePluginIngressToken(opts.masterToken, clientId))));
+          (clientId !== '*' &&
+            (timingSafeEqualStr(clientSecret, derivePluginIngressToken(opts.masterToken, clientId, tokenPrefix)) ||
+              timingSafeEqualStr(clientSecret, derivePluginIngressToken(opts.masterToken, clientId, 'km')))));
 
       if (!validSecret) {
         sendJson(res, 401, { error: 'invalid_client', error_description: 'Invalid client_id or client_secret' });
@@ -528,7 +556,7 @@ export async function handleWellKnownAndOAuth(
         sub: clientId,
         scope,
         exp: Date.now() + oauthCfg.accessTokenTtlSec * 1000,
-      });
+      }, tokenPrefix);
       sendJson(res, 200, {
         access_token: accessToken,
         token_type: 'Bearer',

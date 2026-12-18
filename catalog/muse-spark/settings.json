@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "know-mesh": {
+    "${PAM_APP_SLUG}": {
       "transport": "streamable_http",
       "protocolVersion": "2025-03-26",
       "url": "https://${PAM_DOMAIN}/ingress/muse-spark/mcp",

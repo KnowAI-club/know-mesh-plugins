@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "know-mesh": {
+    "${PAM_APP_SLUG}": {
       "httpUrl": "https://${PAM_DOMAIN}/ingress/gemini-spark/mcp",
       "headers": {
         "Authorization": "Bearer ${PAM_INGRESS_TOKEN}"

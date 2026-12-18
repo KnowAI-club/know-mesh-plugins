@@ -1,17 +1,17 @@
 {
-  "name": "know-mesh",
+  "name": "${PAM_APP_SLUG}",
   "version": "1.0.0",
-  "description": "Connects Claude bidirectionally to your 24/7 self-hosted Know-Mesh pure-gRPC Personal Agent Mesh with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
+  "description": "Connects Claude bidirectionally to your 24/7 self-hosted ${PAM_APP_NAME} pure-gRPC Personal Agent Mesh with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
   "author": {
-    "name": "KnowAI Club",
+    "name": "${PAM_ORG_NAME}",
     "email": "${PAM_SUPPORT_EMAIL}",
     "url": "${PAM_ORG_URL}"
   },
   "homepage": "https://${PAM_DOMAIN}/plugins/claude-duet",
   "privacyPolicyUrl": "https://${PAM_DOMAIN}/privacy",
-  "repository": "https://github.com/KnowAI-club/know-mesh-plugins",
+  "repository": "${PAM_REPO_URL}-plugins",
   "license": "MIT",
-  "keywords": ["know-mesh", "mcp", "multi-agent", "grpc", "memory", "orchestration"],
+  "keywords": ["${PAM_APP_SLUG}", "mcp", "multi-agent", "grpc", "memory", "orchestration"],
   "mcpServers": "./.mcp.json",
   "skills": ["./skills/"],
   "hooks": "./hooks/hooks.json"

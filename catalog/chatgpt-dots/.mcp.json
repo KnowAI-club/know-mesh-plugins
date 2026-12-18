@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "know-mesh": {
+    "${PAM_APP_SLUG}": {
       "type": "http",
       "url": "https://${PAM_DOMAIN}/ingress/chatgpt-dots/mcp",
       "oauth": {

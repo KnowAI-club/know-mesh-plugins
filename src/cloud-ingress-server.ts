@@ -5,7 +5,9 @@ import {
   MemoryTier,
   OutcomeCode,
   PillarMask,
-} from '@know-mesh/proto';
+  resolveDefaultBranding,
+} from '@let-them-talk/proto';
+import type { MeshBrandingSettings } from '@let-them-talk/proto';
 import type { PamPluginDriver } from './driver-sdk.ts';
 import {
   getOAuthConfig,
@@ -24,6 +26,7 @@ export interface CloudIngressOptions {
   bearerToken?: string;
   publicBaseUrl?: string;
   sseKeepaliveMs?: number;
+  getBranding?: () => MeshBrandingSettings;
   drivers: Map<string, PamPluginDriver>;
   wakeProvider?: WakeProvider;
 }
@@ -219,7 +222,11 @@ const MCP_TOOLS = [
   },
 ];
 
-async function handleSingleMcpJsonRpc(driver: PamPluginDriver, body: any): Promise<any | null> {
+async function handleSingleMcpJsonRpc(
+  driver: PamPluginDriver,
+  body: any,
+  appSlug = resolveDefaultBranding().app_slug,
+): Promise<any | null> {
   if (!body || typeof body !== 'object') {
     return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } };
   }
@@ -250,7 +257,7 @@ async function handleSingleMcpJsonRpc(driver: PamPluginDriver, body: any): Promi
           resources: { listChanged: false },
           prompts: { listChanged: false },
         },
-        serverInfo: { name: `know-mesh-plugin-${driver.config.pluginId}`, version: '1.0.0' },
+        serverInfo: { name: `${appSlug}-plugin-${driver.config.pluginId}`, version: '1.0.0' },
       },
     };
   }
@@ -389,16 +396,20 @@ async function handleSingleMcpJsonRpc(driver: PamPluginDriver, body: any): Promi
   return { jsonrpc: '2.0', id, error: { code: -32601, message: `Unsupported MCP method: ${method}` } };
 }
 
-export async function handleMcpJsonRpc(driver: PamPluginDriver, body: any): Promise<any | null> {
+export async function handleMcpJsonRpc(
+  driver: PamPluginDriver,
+  body: any,
+  appSlug = resolveDefaultBranding().app_slug,
+): Promise<any | null> {
   if (Array.isArray(body)) {
     if (body.length === 0) {
       return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid empty JSON-RPC batch' } };
     }
-    const results = await Promise.all(body.map((item) => handleSingleMcpJsonRpc(driver, item)));
+    const results = await Promise.all(body.map((item) => handleSingleMcpJsonRpc(driver, item, appSlug)));
     const nonNull = results.filter((r) => r !== null);
     return nonNull.length > 0 ? nonNull : null;
   }
-  return handleSingleMcpJsonRpc(driver, body);
+  return handleSingleMcpJsonRpc(driver, body, appSlug);
 }
 
 function hasInitializeMethod(body: any): boolean {
@@ -514,11 +525,13 @@ export class CloudIngressServer {
     const auth = req.headers.authorization || '';
     if (!auth.startsWith('Bearer ')) return false;
     const provided = auth.slice(7).trim();
-    return verifyPluginOrMasterToken(provided, this.options.bearerToken, pluginId);
+    const branding = this.options.getBranding?.() ?? resolveDefaultBranding();
+    return verifyPluginOrMasterToken(provided, this.options.bearerToken, pluginId, branding.token_prefix);
   }
 
   private async handleRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
     const origin = resolvePublicBaseUrl(req, this.publicBaseUrl);
+    const branding = this.options.getBranding?.() ?? resolveDefaultBranding();
     const parsedUrl = new URL(req.url || '/', origin);
     const pathname = parsedUrl.pathname;
 
@@ -534,6 +547,9 @@ export class CloudIngressServer {
         publicBaseUrl: origin,
         masterToken: this.options.bearerToken || '',
         pluginIds: Array.from(this.options.drivers.keys()),
+        appName: branding.app_name,
+        appSlug: branding.app_slug,
+        tokenPrefix: branding.token_prefix,
       });
       if (handled) return;
     }
@@ -592,7 +608,7 @@ export class CloudIngressServer {
       req.on('end', async () => {
         try {
           const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-          const reply = await handleMcpJsonRpc(driver, parsed);
+          const reply = await handleMcpJsonRpc(driver, parsed, branding.app_slug);
           if (reply === null) {
             res.writeHead(202);
             res.end();

@@ -1,4 +1,4 @@
-# Plugin Spec: Know-Mesh for Muse Spark (`muse-spark`)
+# Plugin Spec: Let Them Talk for Muse Spark (`muse-spark`)
 
 - **Vendor:** Meta (Muse Spark — Visual Chain-of-Thought + Creative Coding)
 - **Plugin Directory:** `packages/plugins/catalog/muse-spark/`

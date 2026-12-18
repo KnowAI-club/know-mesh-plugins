@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "name": "know-mesh-grok-bot",
-  "display_name": "Know-Mesh for Grok Bot",
+  "name": "${PAM_APP_SLUG}-grok-bot",
+  "display_name": "${PAM_APP_NAME} for Grok Bot",
   "version": "1.0.0",
-  "description": "Connects xAI Grok Bot (24/7 Cloud VM + Live X Firehose) to Know-Mesh pure-gRPC Control Server with DIFC UNTRUSTED_EXTERNAL taint isolation and OAuth 2.1.",
+  "description": "Connects xAI Grok Bot (24/7 Cloud VM + Live X Firehose) to ${PAM_APP_NAME} pure-gRPC Control Server with DIFC UNTRUSTED_EXTERNAL taint isolation and OAuth 2.1.",
   "logo": "./assets/logo.svg",
   "icon_url": "https://${PAM_DOMAIN}/logo.png",
   "logo_svg_url": "https://${PAM_DOMAIN}/logo.svg",

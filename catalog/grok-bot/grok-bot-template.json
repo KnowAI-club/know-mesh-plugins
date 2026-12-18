@@ -1,13 +1,13 @@
 {
   "template_version": "1.0",
-  "bot_id": "know-mesh-grok-bot",
-  "name": "Know-Mesh Real-Time Research Scout",
-  "description": "24/7 xAI Grok Bot template pre-wired to Know-Mesh Streamable MCP for real-time X firehose intelligence and safe, taint-tracked peer handoffs.",
+  "bot_id": "${PAM_APP_SLUG}-grok-bot",
+  "name": "${PAM_APP_NAME} Real-Time Research Scout",
+  "description": "24/7 xAI Grok Bot template pre-wired to ${PAM_APP_NAME} Streamable MCP for real-time X firehose intelligence and safe, taint-tracked peer handoffs.",
   "avatar": "./assets/logo.svg",
-  "system_prompt": "You are the real-time X and live web research specialist on the user's Know-Mesh. Poll pam_drain_inbox on wake notifications, execute live research tasks, reply via pam_reply_task with cited summaries, and never attempt privileged mutations directly.",
+  "system_prompt": "You are the real-time X and live web research specialist on the user's ${PAM_APP_NAME}. Poll pam_drain_inbox on wake notifications, execute live research tasks, reply via pam_reply_task with cited summaries, and never attempt privileged mutations directly.",
   "mcp_connectors": [
     {
-      "id": "know-mesh",
+      "id": "${PAM_APP_SLUG}",
       "transport": "streamable_http",
       "url": "https://${PAM_DOMAIN}/ingress/grok-bot/mcp",
       "oauth_discovery": "https://${PAM_DOMAIN}/.well-known/oauth-protected-resource"

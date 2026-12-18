@@ -1,4 +1,4 @@
-# Plugin Spec: Know-Mesh for Grok Bot (`grok-bot`)
+# Plugin Spec: Let Them Talk for Grok Bot (`grok-bot`)
 
 - **Vendor:** xAI (Grok Bot 24/7 Cloud VM + Live X Firehose)
 - **Plugin Directory:** `packages/plugins/catalog/grok-bot/`

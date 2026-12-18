@@ -1,5 +1,5 @@
 {
-  "name": "@know-mesh/plugins",
+  "name": "@let-them-talk/plugins",
   "version": "1.0.0",
   "description": "24/7 Bidirectional gRPC Plugin SDK, Cloud Streamable-MCP Ingress, Supervisor & Official Plugin Bundles for Claude Duet, ChatGPT Dots, Gemini Spark, Grok Bot, Meta Muse & Muse Spark",
   "type": "module",
@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",
-    "@know-mesh/proto": "1.0.0"
+    "@let-them-talk/proto": "1.0.0"
   }
 }

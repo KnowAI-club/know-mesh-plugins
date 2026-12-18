@@ -30,7 +30,8 @@ export class WebhookWakeProvider implements WakeProvider {
       options.signingSecret ??
       this.env.PAM_WAKE_SIGNING_SECRET ??
       this.env.PAM_SHARED_SECRET ??
-      'know-mesh-dev-secret';
+      this.env.PAM_DEFAULT_DEV_SECRET ??
+      'ltt-dev-secret';
     const envTimeout = Number(this.env.PAM_WAKE_TIMEOUT_MS);
     const envRetries = Number(this.env.PAM_WAKE_MAX_RETRIES);
     this.timeoutMs = options.timeoutMs ?? (Number.isFinite(envTimeout) && envTimeout > 0 ? envTimeout : 5_000);
@@ -85,7 +86,7 @@ export class WebhookWakeProvider implements WakeProvider {
           method: 'POST',
           headers: {
             'content-type': 'application/json',
-            'user-agent': 'know-mesh-wake-dispatcher/1.0',
+            'user-agent': `${this.env.PAM_APP_SLUG || 'let-them-talk'}-wake-dispatcher/1.0`,
             'x-pam-plugin-id': pluginId,
             'x-pam-signature-256': signature,
           },

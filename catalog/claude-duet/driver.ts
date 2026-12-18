@@ -1,11 +1,11 @@
-import { OutcomeCode } from '@know-mesh/proto';
+import { OutcomeCode } from '@let-them-talk/proto';
 import { createOfficialPluginDriver } from '../../src/catalog.ts';
 
 const PLUGIN_ID = 'claude-duet' as const;
 
 async function main(): Promise<void> {
   const serverAddress = process.env.PAM_SERVER_ADDR || '127.0.0.1:50051';
-  const authToken = process.env.PAM_SHARED_SECRET || 'know-mesh-dev-secret';
+  const authToken = process.env.PAM_SHARED_SECRET || process.env.PAM_DEFAULT_DEV_SECRET || 'ltt-dev-secret';
   const supportsLocalCas = process.env.PAM_LOCAL_CAS === '1';
 
   const driver = createOfficialPluginDriver(PLUGIN_ID, {

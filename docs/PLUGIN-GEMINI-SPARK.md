@@ -1,4 +1,4 @@
-# Plugin Spec: Know-Mesh for Gemini Spark (`gemini-spark`)
+# Plugin Spec: Let Them Talk for Gemini Spark (`gemini-spark`)
 
 - **Vendor:** Google (Gemini Spark / Tasks in Gemini + Google Workspace + Gemini CLI)
 - **Plugin Directory:** `packages/plugins/catalog/gemini-spark/`

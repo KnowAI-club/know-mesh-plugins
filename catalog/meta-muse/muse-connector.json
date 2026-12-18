@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "name": "know-mesh-meta-muse",
-  "display_name": "Know-Mesh for Meta Muse",
+  "name": "${PAM_APP_SLUG}-meta-muse",
+  "display_name": "${PAM_APP_NAME} for Meta Muse",
   "version": "1.0.0",
-  "description": "Connects Meta Muse (Muse Secure VM + WhatsApp/Instagram/Threads) over Sentinel-compatible public CA TLS :443 and OAuth 2.1 to Know-Mesh.",
+  "description": "Connects Meta Muse (Muse Secure VM + WhatsApp/Instagram/Threads) over Sentinel-compatible public CA TLS :443 and OAuth 2.1 to ${PAM_APP_NAME}.",
   "logo": "./assets/logo.svg",
   "icon_url": "https://${PAM_DOMAIN}/logo.png",
   "logo_svg_url": "https://${PAM_DOMAIN}/logo.svg",

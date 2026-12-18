@@ -1,4 +1,4 @@
-# Plugin Spec: Know-Mesh for Meta Muse (`meta-muse`)
+# Plugin Spec: Let Them Talk for Meta Muse (`meta-muse`)
 
 - **Vendor:** Meta (Muse Secure VM + Instagram Reels, WhatsApp Native, Threads Social)
 - **Plugin Directory:** `packages/plugins/catalog/meta-muse/`

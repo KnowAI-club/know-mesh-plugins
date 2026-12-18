@@ -1,4 +1,4 @@
-# `@know-mesh/plugins` (`KnowAI-club/know-mesh-plugins`)
+# `@let-them-talk/plugins` (`KnowAI-club/let-them-talk-plugins`)
 
 24/7 Bidirectional gRPC Plugin Driver SDK, Headless Cloud Streamable-MCP Ingress Server, Out-of-Process Supervisor, and Official Native Plugin Bundles for **Claude Duet, ChatGPT Dots, Gemini Spark, Grok Bot, Meta Muse, and Muse Spark**.
 

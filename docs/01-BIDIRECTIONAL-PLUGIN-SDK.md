@@ -1,7 +1,7 @@
 # Component 01: Bidirectional gRPC Plugin Driver SDK (`PamPluginDriver`)
 
 - **File:** `packages/plugins/src/driver-sdk.ts`
-- **Package:** `@know-mesh/plugins` (`KnowAI-club/know-mesh-plugins`)
+- **Package:** `@let-them-talk/plugins` (`KnowAI-club/let-them-talk-plugins`)
 - **24/7 Cloud Role:** Connects any personal agent plugin (running either inside a 24/7 distributed cloud container over TCP/mTLS gRPC or co-located on a VPS over UDS) to `ControlPlaneServer` via one persistent, epoch-fenced HTTP/2 bidirectional stream.
 
 ---

@@ -1,8 +1,8 @@
-# Plugin Spec: Know-Mesh for Claude Duet (`claude-duet`)
+# Plugin Spec: Let Them Talk for Claude Duet (`claude-duet`)
 
 - **Vendor:** Anthropic (Claude Duet 24/7 Cloud VM + Claude Code)
 - **Plugin Directory:** `packages/plugins/catalog/claude-duet/`
-- **Marketplace Entry:** `packages/plugins/.claude-plugin/marketplace.json` (`know-mesh-claude-duet`)
+- **Marketplace Entry:** `packages/plugins/.claude-plugin/marketplace.json` (`let-them-talk-claude-duet`)
 - **Cloud Ingress URL:** `https://${PAM_DOMAIN}/ingress/claude-duet/mcp`
 - **OAuth 2.1 Discovery:** `https://${PAM_DOMAIN}/.well-known/oauth-protected-resource`
 
@@ -12,7 +12,7 @@
 - `assets/logo.svg` — 128×128 square SVG mark (~10% margin)
 - `driver.ts` — Standalone out-of-process gRPC worker (`PAM_SERVER_ADDR`, `PAM_SHARED_SECRET`, graceful `SIGTERM`/`SIGINT`)
 - `hooks/hooks.json` — Claude lifecycle hook triggers
-- `skills/SKILL.md` — Agent skill instructions for Know-Mesh delegation & memory tools
+- `skills/SKILL.md` — Agent skill instructions for Let Them Talk delegation & memory tools
 
 ## 2. Capability Profile & DIFC Governance
 | Pillar | Prior Weight | Features | Max Sink Effect | Allowed Egress Confidentiality |

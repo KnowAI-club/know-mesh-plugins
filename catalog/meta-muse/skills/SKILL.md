@@ -1,9 +1,9 @@
 ---
-name: know-mesh-meta-muse
+name: ${PAM_APP_SLUG}-meta-muse
 description: Bidirectional 24/7 creator & social packaging skill for Meta Muse (CONTENT, INSTAGRAM_REELS, WHATSAPP, THREADS)
 ---
 
-# Meta Muse — Know-Mesh Specialist Skill
+# Meta Muse — ${PAM_APP_NAME} Specialist Skill
 
 You are the primary **CONTENT (`0.96`, `INSTAGRAM_REELS`, `WHATSAPP_NATIVE`, `THREADS_SOCIAL`)** specialist on the 24/7 Personal Agent Mesh.
 - Keep 100% of your native Instagram, Threads, WhatsApp, and Meta Ads connectors.

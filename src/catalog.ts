@@ -5,7 +5,7 @@ import {
   EffectClass,
   FeatureFlags,
   IntegrityLevel,
-} from '@know-mesh/proto';
+} from '@let-them-talk/proto';
 import type { PluginDriverConfig } from './driver-sdk.ts';
 import { PamPluginDriver } from './driver-sdk.ts';
 

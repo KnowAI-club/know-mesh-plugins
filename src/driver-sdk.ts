@@ -8,7 +8,7 @@ import {
   OutcomeCode,
   WireLimits,
   loadPamProto,
-} from '@know-mesh/proto';
+} from '@let-them-talk/proto';
 import type {
   ApprovalTicketView,
   ArtifactRef,
@@ -23,7 +23,7 @@ import type {
   PillarRegistration,
   TaskDispatch,
   TaskGraph,
-} from '@know-mesh/proto';
+} from '@let-them-talk/proto';
 
 export interface PluginDriverConfig {
   pluginId: string;
@@ -155,7 +155,7 @@ export class PamPluginDriver {
           plugin_id: this.config.pluginId,
           instance_nonce: this.instanceNonce,
           protocol_version: WireLimits.PROTOCOL_VERSION,
-          auth_token: this.config.authToken ?? 'know-mesh-dev-secret',
+          auth_token: this.config.authToken ?? (process.env.PAM_DEFAULT_DEV_SECRET || 'ltt-dev-secret'),
           last_acked_seq_no: this.lastAckedSeqNo,
           supports_local_cas: Boolean(this.config.supportsLocalCas),
           supports_yield: this.config.supportsYield ?? true,

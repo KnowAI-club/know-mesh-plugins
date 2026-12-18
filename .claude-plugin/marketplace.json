@@ -1,22 +1,22 @@
 {
-  "name": "know-mesh-marketplace",
+  "name": "${PAM_APP_SLUG}-marketplace",
   "owner": {
-    "name": "KnowAI Club",
+    "name": "${PAM_ORG_NAME}",
     "email": "${PAM_SUPPORT_EMAIL}",
     "url": "${PAM_ORG_URL}"
   },
   "metadata": {
-    "description": "Official Know-Mesh 24/7 bidirectional pure-gRPC & Streamable MCP personal agent plugin marketplace",
+    "description": "Official ${PAM_APP_NAME} 24/7 bidirectional pure-gRPC & Streamable MCP personal agent plugin marketplace",
     "version": "1.0.0"
   },
   "plugins": [
     {
-      "name": "know-mesh",
+      "name": "${PAM_APP_SLUG}",
       "source": "./catalog/claude-duet",
-      "description": "Connects Claude bidirectionally to your 24/7 self-hosted Know-Mesh pure-gRPC Personal Agent Mesh with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
+      "description": "Connects Claude bidirectionally to your 24/7 self-hosted ${PAM_APP_NAME} pure-gRPC Personal Agent Mesh with OAuth 2.1, shared 3-tier memory, and DIFC taint tracking.",
       "version": "1.0.0",
       "category": "productivity",
-      "keywords": ["know-mesh", "mcp", "multi-agent", "grpc", "memory", "orchestration"],
+      "keywords": ["${PAM_APP_SLUG}", "mcp", "multi-agent", "grpc", "memory", "orchestration"],
       "homepage": "https://${PAM_DOMAIN}/plugins/claude-duet",
       "license": "MIT"
     }

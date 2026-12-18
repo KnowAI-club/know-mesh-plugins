@@ -1,27 +1,27 @@
-# Know-Mesh Plugin for Claude
+# ${PAM_APP_NAME} Plugin for Claude
 
-Connects **Claude** (Claude Code, Claude Desktop, Claude Web & Claude Duet) bidirectionally to your 24/7 self-hosted **Know-Mesh** pure-gRPC Personal Agent Mesh with Streamable MCP (`2025-03-26`), OAuth 2.1 PKCE, built-in 3-Tier Shared Memory, and DIFC Zero-Trust Ed25519 Step-Up Approvals.
+Connects **Claude** (Claude Code, Claude Desktop, Claude Web & Claude Duet) bidirectionally to your 24/7 self-hosted **${PAM_APP_NAME}** pure-gRPC Personal Agent Mesh with Streamable MCP (`2025-03-26`), OAuth 2.1 PKCE, built-in 3-Tier Shared Memory, and DIFC Zero-Trust Ed25519 Step-Up Approvals.
 
 ## Quick Install
 
 In Claude Code:
 
 ```text
-/plugin install know-mesh --marketplace KnowAI-club/know-mesh-claude-plugin
+/plugin install ${PAM_APP_SLUG} --marketplace KnowAI-club/${PAM_APP_SLUG}-claude-plugin
 ```
 
 Or via CLI:
 
 ```bash
-claude plugin marketplace add KnowAI-club/know-mesh-claude-plugin
+claude plugin marketplace add KnowAI-club/${PAM_APP_SLUG}-claude-plugin
 ```
 
 Or connect directly via Streamable HTTP MCP:
 
 ```bash
-claude mcp add --transport http know-mesh https://${PAM_DOMAIN}/ingress/claude-duet/mcp
+claude mcp add --transport http ${PAM_APP_SLUG} https://${PAM_DOMAIN}/ingress/claude-duet/mcp
 ```
 
 - **Privacy Policy:** `https://${PAM_DOMAIN}/privacy`
 - **Terms of Service:** `https://${PAM_DOMAIN}/terms`
-- **Source Code (MIT):** https://github.com/KnowAI-club/know-mesh
+- **Source Code (MIT):** ${PAM_REPO_URL}
