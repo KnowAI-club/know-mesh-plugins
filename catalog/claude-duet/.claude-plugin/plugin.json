@@ -1,7 +1,7 @@
 {
   "name": "${PAM_APP_SLUG}",
-  "version": "1.0.1",
-  "description": "Connects Claude to your self-hosted ${PAM_APP_NAME} mesh. Delegated tasks are sent to external AI models run by OpenAI (ChatGPT), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse), which write the returned answers.",
+  "version": "1.0.2",
+  "description": "Connects Claude to the ${PAM_APP_NAME} multi-agent server (hosted at ${PAM_DOMAIN} by ${PAM_ORG_NAME}, or self-hosted). Sends prompts and stores shared memory on the server; delegated tasks are answered by external AI models run by OpenAI (ChatGPT), Google (Gemini), xAI (Grok), and Meta (Muse).",
   "author": {
     "name": "${PAM_ORG_NAME}",
     "email": "${PAM_SUPPORT_EMAIL}",

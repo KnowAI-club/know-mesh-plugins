@@ -1,36 +1,29 @@
 # ${PAM_APP_NAME} Plugin for Claude
 
-Connects **Claude** (Claude Code, Claude Desktop, Claude Web & Claude Duet) bidirectionally to your 24/7 self-hosted **${PAM_APP_NAME}** pure-gRPC Personal Agent Mesh with Streamable MCP (`2025-03-26`), OAuth 2.1 PKCE, built-in 3-Tier Shared Memory, and DIFC Zero-Trust Ed25519 Step-Up Approvals.
+Connects **Claude** (Claude Code, Claude Desktop, Claude Web & Claude Duet) over HTTPS (Streamable HTTP MCP `2025-03-26` with OAuth 2.1 PKCE) to the **${PAM_APP_NAME}** multi-agent server.
 
-## Third-Party AI Models (Who Writes Answers)
+By default, `.mcp.json` connects to the **${PAM_ORG_NAME}–hosted** server at `https://${PAM_DOMAIN}/ingress/claude-duet/mcp`. Because ${PAM_APP_NAME} is MIT open-source, you may also self-host your own instance and update `.mcp.json` to your own server URL.
 
-When you delegate a task with `pam_submit_task`, your prompt is forwarded through your self-hosted ${PAM_APP_NAME} server to the external AI model you connected for that capability, and **that external AI model writes the answer you read**. Supported external AI models and the companies that run them are:
+## Data Storage & Immediate Tool Execution
 
-- **OpenAI** (ChatGPT / Codex) — research, tasks, and content
-- **Google** (Gemini / Gemini Spark) — Google Workspace tasks and research
-- **xAI** (Grok / Grok Bot) — live web/X research
-- **Meta** (Meta AI / Muse & Muse Spark) — social content and visual reasoning
+- Calling `pam_submit_task`, `pam_reply_task`, `pam_memory_put`, `pam_memory_link`, `pam_memory_resolve`, or `pam_artifact_feedback` **immediately transmits and stores** your submitted prompts, task outputs, and shared memory records on the connected ${PAM_APP_NAME} server (`https://${PAM_DOMAIN}` by default) without an extra server-side confirmation prompt.
+- Calling `pam_drain_inbox` fetches and clears queued tasks from this agent's inbox on the server.
+- Server-side admin approval in Mission Control only pauses tasks when untrusted-labeled external data targets a server-configured high-privilege execution route; regular cross-agent tasks and memory writes execute immediately when called.
 
-You control which external AI models are connected to your self-hosted mesh.
+## External AI Models That Write Delegated Answers
+
+When Claude delegates a task using `pam_submit_task`, your prompt is sent to the connected ${PAM_APP_NAME} server and routed to a connected external AI model, and **that external AI model writes the answer returned to Claude and to you**:
+
+- **OpenAI** (ChatGPT & Codex) — research, tasks, and content
+- **Google** (Gemini & Gemini Spark) — Google Workspace tasks and research
+- **xAI** (Grok & Grok Bot) — live web and X research
+- **Meta** (Meta AI, Muse & Muse Spark) — social content and visual reasoning
+- **Anthropic** (peer Claude sessions)
 
 ## Quick Install
 
-In Claude Code:
-
 ```text
 /plugin install ${PAM_APP_SLUG} --marketplace KnowAI-club/${PAM_APP_SLUG}-claude-plugin
-```
-
-Or via CLI:
-
-```bash
-claude plugin marketplace add KnowAI-club/${PAM_APP_SLUG}-claude-plugin
-```
-
-Or connect directly via Streamable HTTP MCP:
-
-```bash
-claude mcp add --transport http ${PAM_APP_SLUG} https://${PAM_DOMAIN}/ingress/claude-duet/mcp
 ```
 
 - **Homepage:** `https://${PAM_DOMAIN}/plugins/claude-duet`

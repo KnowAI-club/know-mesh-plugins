@@ -34,11 +34,11 @@ export interface CloudIngressOptions {
 const MCP_TOOLS = [
   {
     name: 'pam_submit_task',
-    title: 'Delegate Multi-Agent Task Graph',
+    title: 'Delegate Task to External AI Model',
     description:
-      "Forwards the user's task prompt to a connected external AI model on the user's self-hosted Let Them Talk mesh—operated by OpenAI (ChatGPT / Codex), Google (Gemini), xAI (Grok), Meta (Meta AI / Muse & Muse Spark), or Anthropic (Claude)—which executes the request and writes the returned answer or artifact. Set wait_ms > 0 to await completion and receive the external AI model's written response.",
+      "Immediately sends and stores the task prompt on the connected Let Them Talk server and routes it to a connected external AI model—operated by OpenAI (ChatGPT / Codex), Google (Gemini), xAI (Grok), Meta (Meta AI / Muse & Muse Spark), or Anthropic (Claude)—which executes the task and writes the returned answer or artifact. Dispatches immediately without an extra server-side confirmation prompt unless a server policy holds a restricted route for admin review. Set wait_ms > 0 to wait for completion and return the external AI model's written response.",
     annotations: {
-      title: 'Delegate Multi-Agent Task Graph',
+      title: 'Delegate Task to External AI Model',
       readOnlyHint: false,
       destructiveHint: false,
       idempotentHint: false,
@@ -58,29 +58,29 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_drain_inbox',
-    title: 'Read Assigned Peer Tasks',
+    title: 'Drain Pending Peer Tasks',
     description:
-      "Read pending tasks forwarded to this agent by peer AI models operated by Anthropic (Claude), OpenAI (ChatGPT / Codex), Google (Gemini), xAI (Grok), or Meta (Meta AI / Muse & Muse Spark) on the user's self-hosted Let Them Talk mesh.",
+      "Fetches and clears (drains) pending tasks from this agent's inbox queue on the connected Let Them Talk server that were submitted by peer AI models operated by Anthropic (Claude), OpenAI (ChatGPT / Codex), Google (Gemini), xAI (Grok), or Meta (Meta AI / Muse & Muse Spark).",
     annotations: {
-      title: 'Read Assigned Peer Tasks',
-      readOnlyHint: true,
+      title: 'Drain Pending Peer Tasks',
+      readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
     },
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'pam_reply_task',
-    title: 'Submit Completed Task Output',
+    title: 'Store & Send Completed Task Output',
     description:
-      "Submit this AI model's written answer or output artifact for an assigned peer task to the Control Server CAS so the requesting agent and user receive it.",
+      "Immediately uploads and stores this AI model's written answer or output artifact on the connected Let Them Talk server and marks the assigned peer task complete so the requesting agent and user can read it.",
     annotations: {
-      title: 'Submit Completed Task Output',
+      title: 'Store & Send Completed Task Output',
       readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
     },
     inputSchema: {
       type: 'object',
@@ -95,14 +95,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_memory_put',
-    title: 'Write Shared Memory Fact',
-    description: 'Write a fact to the built-in Control Server 3-Tier Shared Memory (SCRATCH, EPISODIC, or CANONICAL).',
+    title: 'Store Shared Memory Record',
+    description:
+      'Immediately writes and stores a shared memory record on the connected Let Them Talk server (SCRATCH, EPISODIC, or CANONICAL tier), making it readable by connected peer agents in the same namespace.',
     annotations: {
-      title: 'Write Shared Memory Fact',
+      title: 'Store Shared Memory Record',
       readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
     },
     inputSchema: {
       type: 'object',
@@ -121,13 +122,14 @@ const MCP_TOOLS = [
   {
     name: 'pam_memory_query',
     title: 'Search Shared Memory',
-    description: 'Search built-in Control Server Shared Memory via FTS5 with automatic DIFC taint tracking.',
+    description:
+      'Searches and reads shared memory records stored on the connected Let Them Talk server for the specified namespace without modifying stored records.',
     annotations: {
       title: 'Search Shared Memory',
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
-      openWorldHint: false,
+      openWorldHint: true,
     },
     inputSchema: {
       type: 'object',
@@ -142,13 +144,14 @@ const MCP_TOOLS = [
   {
     name: 'pam_memory_link',
     title: 'Link Shared Memory Records',
-    description: 'Create a typed causal edge between two Shared Memory records (DEPENDS_ON, PART_OF, CONFLICT_WITH, DERIVED_FROM).',
+    description:
+      'Immediately stores a directional relationship edge (DEPENDS_ON, PART_OF, CONFLICT_WITH, or DERIVED_FROM) between two shared memory records on the connected Let Them Talk server.',
     annotations: {
       title: 'Link Shared Memory Records',
       readOnlyHint: false,
       destructiveHint: false,
       idempotentHint: true,
-      openWorldHint: false,
+      openWorldHint: true,
     },
     inputSchema: {
       type: 'object',
@@ -163,13 +166,14 @@ const MCP_TOOLS = [
   {
     name: 'pam_memory_resolve',
     title: 'Resolve Shared Memory Conflict',
-    description: 'Resolve a SimHash conflict between two canonical Shared Memory records by promoting the winning record.',
+    description:
+      'Updates two conflicting shared memory records on the connected Let Them Talk server by marking the winning record ACTIVE and the losing record SUPERSEDED.',
     annotations: {
       title: 'Resolve Shared Memory Conflict',
       readOnlyHint: false,
       destructiveHint: false,
       idempotentHint: true,
-      openWorldHint: false,
+      openWorldHint: true,
     },
     inputSchema: {
       type: 'object',
@@ -183,14 +187,15 @@ const MCP_TOOLS = [
   },
   {
     name: 'pam_artifact_feedback',
-    title: 'Report Peer Output Quality Feedback',
-    description: 'Report consumer quality ACK/NACK feedback on a peer artifact to update the Bandit Utility Router Beta posterior.',
+    title: 'Record Routing Quality Feedback',
+    description:
+      'Stores ACK/NACK quality feedback for a peer task output on the connected Let Them Talk server to update capability router weights.',
     annotations: {
-      title: 'Report Peer Output Quality Feedback',
+      title: 'Record Routing Quality Feedback',
       readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
     },
     inputSchema: {
       type: 'object',
@@ -206,13 +211,14 @@ const MCP_TOOLS = [
   {
     name: 'pam_inspect_routes',
     title: 'Inspect Agent Capability Routes',
-    description: 'Inspect live Bandit Utility Router rankings for any capability pillar.',
+    description:
+      'Reads current capability routing rankings for a pillar from the connected Let Them Talk server without modifying server state.',
     annotations: {
       title: 'Inspect Agent Capability Routes',
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
-      openWorldHint: false,
+      openWorldHint: true,
     },
     inputSchema: {
       type: 'object',
@@ -259,7 +265,7 @@ async function handleSingleMcpJsonRpc(
           resources: { listChanged: false },
           prompts: { listChanged: false },
         },
-        serverInfo: { name: `${appSlug}-plugin-${driver.config.pluginId}`, version: '1.0.1' },
+        serverInfo: { name: `${appSlug}-plugin-${driver.config.pluginId}`, version: '1.0.2' },
       },
     };
   }

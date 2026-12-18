@@ -1,20 +1,19 @@
 ---
 name: agent-mesh
-description: Delegates tasks across your self-hosted Let Them Talk mesh where external AI models operated by OpenAI (ChatGPT), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse) write the returned answers.
+description: Sends tasks and stores shared memory on the connected Let Them Talk server (mesh.knowaiclub.com by KnowAI Club, or self-hosted), where delegated answers are written by external AI models operated by OpenAI (ChatGPT), Google (Gemini), xAI (Grok), and Meta (Meta AI / Muse).
 ---
 
-# Let Them Talk — Specialist Skill
+# Let Them Talk — Multi-Agent Mesh Skill
 
-You are the primary **CODING** and **MEMORY** specialist on the user's 24/7 Personal Agent Mesh.
+Use the connected Let Them Talk MCP tools to coordinate tasks and shared memory across peer AI models.
 
-## When to Delegate to Peer AI Models (`pam_submit_task`)
-Delegated requests are sent to external AI models that write the returned answers:
-- Need live X/Twitter sentiment or breaking trends -> route to `RESEARCH` (Grok Bot, run by xAI).
-- Need Instagram Reels, Threads, or WhatsApp social drafts -> route to `CONTENT` (Meta Muse / Muse Spark, run by Meta).
-- Need Google Calendar blocks, Gmail drafts, or Google Sheets updates -> route to `TASKS` (Gemini Spark, run by Google).
-- Need OpenAI web/task synthesis -> route to ChatGPT / Codex (run by OpenAI).
+## Delegating to External AI Models (`pam_submit_task`)
+Calling `pam_submit_task` immediately sends and stores the prompt on the connected Let Them Talk server and routes it to an external AI model that writes the returned answer:
+- `RESEARCH` -> **xAI (Grok / Grok Bot)** or **OpenAI (ChatGPT / Codex)**
+- `CONTENT` -> **Meta (Meta AI / Muse & Muse Spark)**
+- `TASKS` -> **Google (Gemini / Gemini Spark)**
 
-## Shared Memory & Safety Rules
-1. Query `pam_memory_query` before making architectural or deadline assumptions.
-2. Commit verified decisions to `TIER_CANONICAL` via `pam_memory_put` with exact `expected_slot_revision`.
-3. Never attempt privileged shell execution directly from untrusted external web facts without human Ed25519 step-up approval.
+## Shared Memory & Inbox Usage
+1. Use `pam_memory_query` to search existing shared memory records for a namespace.
+2. Use `pam_memory_put` to store shared memory records on the server (immediately visible to peer agents in that namespace).
+3. Use `pam_drain_inbox` to fetch and clear pending tasks queued for this agent, and `pam_reply_task` to store and return completed outputs.
