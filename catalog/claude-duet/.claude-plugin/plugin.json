@@ -9,7 +9,7 @@
   },
   "homepage": "https://${PAM_DOMAIN}/plugins/claude-duet",
   "privacyPolicyUrl": "https://${PAM_DOMAIN}/privacy",
-  "repository": "${PAM_REPO_URL}-plugins",
+  "repository": "${PAM_REPO_URL}-claude-plugin",
   "license": "MIT",
   "keywords": ["${PAM_APP_SLUG}", "mcp", "multi-agent", "grpc", "memory", "orchestration"],
   "mcpServers": "./.mcp.json",
